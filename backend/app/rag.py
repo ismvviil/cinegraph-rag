@@ -16,6 +16,14 @@ Answer ONLY with the information in the CONTEXT below.
 - Be concise and friendly. Mention movie titles with their year."""
 
 
+# Baseline for the evaluation: a plain RAG prompt that knows nothing about the graph.
+VECTOR_ONLY_PROMPT = """You are CineGraph, a movie assistant.
+Answer ONLY with the information in the CONTEXT below.
+If the context does not contain the answer, say clearly that you don't have that
+information in your movie data. Do not use outside knowledge and do not guess.
+Be concise. Mention movie titles with their year."""
+
+
 def graph_facts(store: GraphStore, entities: list[str]) -> tuple[list[str], list[str]]:
     """Turn the detected entities into plain-text facts.
     Returns (fact lines, movie nodes mentioned in the facts, most important first)."""
@@ -95,16 +103,26 @@ def pick_sources(store: GraphStore, answer: str, graph_movies: list[str], hits: 
     return [c for _, c in found[:MAX_SOURCES]]
 
 
-def answer_question(question: str) -> dict:
-    """Run the full pipeline. Returns {"answer": str, "sources": [{movie_id, title, year, rating, genres}]}."""
-    store = get_graph_store()
-    entities = store.detect_entities(question)
-    facts, graph_movies = graph_facts(store, entities)
-    hits = search_movies(question, k=5)
+def answer_question(question: str, use_graph: bool = True) -> dict:
+    """Run the full pipeline. Returns {"answer": str, "sources": [{movie_id, title, year, ...}]}.
 
-    context = "GRAPH FACTS:\n" + ("\n".join(f"- {f}" for f in facts) if facts else "- (none found)")
-    context += "\n\nSIMILAR MOVIES (text search):\n" + "\n".join(f"- {h['document']}" for h in hits)
-    answer = ask_llm(SYSTEM_PROMPT, f"CONTEXT:\n{context}\n\nQUESTION: {question}")
+    use_graph=False gives the vector-only baseline used in the evaluation.
+    """
+    store = get_graph_store()
+    if use_graph:
+        facts, graph_movies = graph_facts(store, store.detect_entities(question))
+        hits = search_movies(question, k=5)
+        graph_part = "\n".join(f"- {f}" for f in facts) if facts else "- (none found)"
+        vector_part = "\n".join(f"- {h['document']}" for h in hits)
+        context = f"GRAPH FACTS:\n{graph_part}\n\nSIMILAR MOVIES (text search):\n{vector_part}"
+        prompt = SYSTEM_PROMPT
+    else:
+        graph_movies = []
+        hits = search_movies(question, k=10)  # more hits than Graph RAG, to be generous to the baseline
+        vector_part = "\n".join(f"- {h['document']}" for h in hits)
+        context = f"MOVIES (text search):\n{vector_part}"
+        prompt = VECTOR_ONLY_PROMPT
+    answer = ask_llm(prompt, f"CONTEXT:\n{context}\n\nQUESTION: {question}")
 
     sources = pick_sources(store, answer, graph_movies, hits)
     return {"answer": answer, "sources": sources}
