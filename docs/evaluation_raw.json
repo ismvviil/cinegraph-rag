@@ -1,0 +1,303 @@
+[
+  {
+    "category": "Graph",
+    "mode": "all",
+    "question": "Which movies did Christopher Nolan direct?",
+    "expected": [
+      "Inception",
+      "Interstellar",
+      "Memento",
+      "The Prestige",
+      "Batman Begins",
+      "Insomnia",
+      "The Dark Knight",
+      "The Dark Knight Rises"
+    ],
+    "vector_answer": "- The Prestige (2006)  \n- Batman Begins (2005)  \n- Interstellar (2014)  \n- Inception (2010)",
+    "graph_answer": "Christopher Nolan directed the following movies:\n\n- **Batman Begins** (2005)  \n- **Insomnia** (2002)  \n- **Memento** (2000)  \n- **The Dark Knight** (2008)  \n- **The Dark Knight Rises** (2012)  \n- **The Prestige** (2006)  \n- **Inception** (2010)  \n- **Interstellar** (2014)",
+    "vector_score": 0.5,
+    "graph_score": 1.0
+  },
+  {
+    "category": "Graph",
+    "mode": "all",
+    "question": "Which movies did Quentin Tarantino direct?",
+    "expected": [
+      "Pulp Fiction",
+      "Reservoir Dogs",
+      "Inglourious Basterds",
+      "Django Unchained",
+      "Kill Bill: Vol. 1",
+      "Kill Bill: Vol. 2",
+      "The Hateful Eight",
+      "Jackie Brown"
+    ],
+    "vector_answer": "Quentin Tarantino directed:\n\n- *Pulp Fiction* (1994)  \n- *Django Unchained* (2012)  \n- *The Hateful Eight* (2015)  \n- *Reservoir Dogs* (1992)",
+    "graph_answer": "Quentin Tarantino directed the following movies in the data:\n\n- **Pulp Fiction** (1994)  \n- **Reservoir Dogs** (1992)  \n- **Inglourious Basterds** (2009)  \n- **Django Unchained** (2012)  \n- **Kill Bill: Vol. 1** (2003)  \n- **Kill Bill: Vol. 2** (2004)  \n- **The Hateful Eight** (2015)  \n- **Jackie Brown** (1997)",
+    "vector_score": 0.5,
+    "graph_score": 1.0
+  },
+  {
+    "category": "Graph",
+    "mode": "all",
+    "question": "Who directed Titanic?",
+    "expected": [
+      "James Cameron"
+    ],
+    "vector_answer": "James Cameron directed *Titanic* (1997).",
+    "graph_answer": "James Cameron directed *Titanic* (1997).",
+    "vector_score": 1.0,
+    "graph_score": 1.0
+  },
+  {
+    "category": "Graph",
+    "mode": "all",
+    "question": "Who starred in The Dark Knight?",
+    "expected": [
+      "Christian Bale",
+      "Heath Ledger",
+      "Aaron Eckhart"
+    ],
+    "vector_answer": "The Dark Knight (2008) starred Christian Bale, Heath Ledger, Aaron Eckhart, Michael Caine, Maggie Gyllenhaal, Gary Oldman, Morgan Freeman, and Monique Gabriela Curnen.",
+    "graph_answer": "The Dark Knight (2008) stars **Christian Bale, Heath Ledger, Aaron Eckhart, Michael Caine, Maggie Gyllenhaal, Gary Oldman, Morgan Freeman, and Monique Gabriela Curnen**.",
+    "vector_score": 1.0,
+    "graph_score": 1.0
+  },
+  {
+    "category": "Graph",
+    "mode": "all",
+    "question": "Which movies did Brad Pitt and Edward Norton both appear in?",
+    "expected": [
+      "Fight Club"
+    ],
+    "vector_answer": "I don’t have any movie in the provided data where both Brad Pitt and Edward Norton appear together.",
+    "graph_answer": "Brad Pitt and Edward Norton both appeared in **Fight Club (1999)**.",
+    "vector_score": 0.0,
+    "graph_score": 1.0
+  },
+  {
+    "category": "Graph",
+    "mode": "all",
+    "question": "Which movies have both Tom Hanks and Robin Wright?",
+    "expected": [
+      "Forrest Gump"
+    ],
+    "vector_answer": "Forrest Gump (1994) – starring Tom Hanks and Robin Wright.",
+    "graph_answer": "The only movie in the data that features both Tom Hanks and Robin Wright is **“Forrest Gump” (1994)**.",
+    "vector_score": 1.0,
+    "graph_score": 1.0
+  },
+  {
+    "category": "Multi-hop",
+    "mode": "all",
+    "question": "Which actors played in both a Nolan and a Tarantino movie?",
+    "expected": [
+      "Leonardo DiCaprio"
+    ],
+    "vector_answer": "Based on the provided data, there are no actors who appear in both a Christopher Nolan film (The Prestige 2006) and a Quentin Tarantino film (Pulp Fiction 1994 or Django Unchained 2012).",
+    "graph_answer": "Leonardo DiCaprio – he appears in Christopher Nolan’s **Inception** (2010) and Quentin Tarantino’s **Django Unchained** (2012).",
+    "vector_score": 0.0,
+    "graph_score": 1.0
+  },
+  {
+    "category": "Multi-hop",
+    "mode": "all",
+    "question": "Which actors worked with both Steven Spielberg and Martin Scorsese?",
+    "expected": [
+      "Leonardo DiCaprio"
+    ],
+    "vector_answer": "Based on the provided data, there are no actors who appear in both **Schindler's List** (1993, directed by Steven Spielberg) and **The Aviator** (2004, directed by Martin Scorsese).",
+    "graph_answer": "The following actors have worked with **both** Steven Spielberg and Martin Scorsese according to the data:\n\n- Leonardo DiCaprio  \n- Ben Kingsley  \n- Daniel Day‑Lewis  \n- Tom Cruise  \n- Ray Winstone  \n- Matt Damon  \n- Matthew McConaughey  \n- Jim Broadbent  \n- Martin Sheen  \n- Tom Sizemore  \n- Liam Neeson  \n- Jude Law  \n- Albert Brooks  \n- Alan Alda  \n- Cate Blanchett",
+    "vector_score": 0.0,
+    "graph_score": 1.0
+  },
+  {
+    "category": "Multi-hop",
+    "mode": "all",
+    "question": "Which actors appeared in both a Christopher Nolan and a Martin Scorsese movie?",
+    "expected": [
+      "Leonardo DiCaprio"
+    ],
+    "vector_answer": "I don’t have any information indicating that an actor appears in both a Christopher Nolan film (The Prestige 2006) and a Martin Scorsese film (The Aviator 2004) in the provided data.",
+    "graph_answer": "The actors who have appeared in both a Christopher Nolan film and a Martin Scorsese film are:\n\n- **Leonardo DiCaprio** – *Inception* (2010, Nolan) and *The Wolf of Wall Street* (2013, Scorsese) (also in *Shutter Island*, *The Departed*, *The Aviator*, *Gangs of New York*).  \n- **David Bowie** – *The Prestige* (2006, Nolan) and *The Last Temptation of Christ* (1988, Scorsese).  \n- **Matthew McConaughey** – *Interstellar* (2014, Nolan) and *The Wolf of Wall Street* (2013, Scorsese).  \n- **Liam Neeson** – *Batman Begins* (2005, Nolan) and *Gangs of New York* (2002, Scorsese).",
+    "vector_score": 0.0,
+    "graph_score": 1.0
+  },
+  {
+    "category": "Vector",
+    "mode": "any",
+    "question": "Recommend a movie about dreams and memory.",
+    "expected": [
+      "Inception",
+      "Eternal Sunshine of the Spotless Mind",
+      "Total Recall",
+      "Memento",
+      "Paprika",
+      "Vanilla Sky"
+    ],
+    "vector_answer": "I don’t have any movie in the provided data that specifically combines both dreams and memory.",
+    "graph_answer": "Here are two good picks that together cover both themes:\n\n- **Amnesiac (2015)** – A thriller about a man who wakes up with total memory loss and soon discovers unsettling secrets in his home.  \n- **In Dreams (1999)** – A drama‑thriller where the protagonist’s vivid, unsettling dreams drive the mystery.  \n\nBoth films explore the unsettling interplay of memory and dreaming. Enjoy!",
+    "vector_score": 0.0,
+    "graph_score": 0.0
+  },
+  {
+    "category": "Vector",
+    "mode": "any",
+    "question": "Recommend a movie about a robot who falls in love.",
+    "expected": [
+      "WALL-E",
+      "A.I. Artificial Intelligence",
+      "Her",
+      "Ex Machina",
+      "Bicentennial Man"
+    ],
+    "vector_answer": "**Heartbeeps** (1981) – a comedy‑romance about two domestic robots who fall in love and run away together.",
+    "graph_answer": "A good pick is **A.I. Artificial Intelligence (2001)** – a drama‑science‑fiction film where a robotic boy, programmed to love, embarks on a journey to find where he truly belongs, exploring love and identity.",
+    "vector_score": 0.0,
+    "graph_score": 1.0
+  },
+  {
+    "category": "Vector",
+    "mode": "any",
+    "question": "Funny family movies with talking animals",
+    "expected": [
+      "Madagascar",
+      "Zootopia",
+      "Shrek",
+      "Ice Age",
+      "Babe",
+      "Finding Nemo",
+      "Kung Fu Panda",
+      "Barnyard",
+      "Cats & Dogs"
+    ],
+    "vector_answer": "Here are the funny family movies in the data that feature talking animals:\n\n- **Madagascar (2005)** – animated family adventure where zoo animals talk and get stranded on an island.  \n- **Cats & Dogs (2001)** – comedy‑family film with cats and dogs that communicate and battle for supremacy.  \n- **Barnyard (2006)** – animated comedy about a boisterous bovine and his farm friends who sing, dance and talk.  \n- **Animals United (2010)** – animated family comedy in which a group of talking animals tries to save their delta.  \n- **Zookeeper (2011)** – comedy‑romance where the zoo’s animal residents talk to the protagonist to help his love life.",
+    "graph_answer": "Here are some funny family movies that feature talking (or vocal) animals:\n\n- **Madagascar (2005)** – A group of zoo animals end up on the island of Madagascar and must learn to survive in the wild.  \n- **Cats & Dogs (2001)** – A secret war between cats and dogs erupts when a scientist creates a vaccine that removes human allergies to dogs.  \n- **102 Dalmatians (2000)** – A new cast of canine (and even a parrot) heroes team up to outwit the scheming Cruella De Vil.  \n- **Barnyard (2006)** – The barn’s resident animals, led by the boisterous cow Otis, throw parties, sing, and try to keep the farmer from finding out they can talk.  \n\nThese titles are all family‑friendly, comedic, and center around animals that talk or act like humans. Enjoy the laughs!",
+    "vector_score": 1.0,
+    "graph_score": 1.0
+  },
+  {
+    "category": "Vector",
+    "mode": "any",
+    "question": "Movies about surviving alone in space",
+    "expected": [
+      "Gravity",
+      "The Martian",
+      "Apollo 13",
+      "Moon",
+      "Interstellar",
+      "Sunshine"
+    ],
+    "vector_answer": "**Gravity (2013)** – The film follows Dr. Ryan Stone (Sandra Bullock) and astronaut Matt Kowalsky (George Clooney) as they are left alone in space after their shuttle is destroyed, struggling to survive and find a way back to Earth.",
+    "graph_answer": "**Gravity (2013)** – After a disaster leaves them untethered, astronaut Dr. Ryan Stone (Sandra Bullock) must survive alone (with a fellow astronaut) in the vacuum of space.",
+    "vector_score": 1.0,
+    "graph_score": 1.0
+  },
+  {
+    "category": "Vector",
+    "mode": "any",
+    "question": "Scary movies about haunted houses",
+    "expected": [
+      "The Conjuring",
+      "Poltergeist",
+      "The Haunting",
+      "Insidious",
+      "The Amityville Horror",
+      "House on Haunted Hill",
+      "The Others"
+    ],
+    "vector_answer": "Here are the horror‑genre films in the data that center on haunted houses:\n\n- **House on Haunted Hill** (1999) – A millionaire offers a group $1 million to spend the night in a notoriously haunted mansion.  \n- **The Haunting** (1999) – Guests are invited to Hill House for a sleep‑disorder study, only to confront the mansion’s true, terrifying nature.  \n- **Silent House** (2011) – A woman returns to her family’s summer house and begins hearing unsettling sounds from within its walls.",
+    "graph_answer": "Here are some movies in the data that involve haunted houses and have a scary (horror‑type) element:\n\n- **House on Haunted Hill** (1999) – Horror, Mystery, Thriller. A millionaire pays a group to spend the night in a notoriously haunted mansion.  \n- **A Haunted House** (2013) – Comedy, Horror. A spoof that follows a couple dealing with paranormal activity in their new home.  \n- **A Haunted House 2** (2014) – Comedy, Horror. The sequel continues the haunted‑house hijinks with a new family moving into a spooky residence.  \n\n(Other titles like *The Haunted Mansion* (2003) and *Scary Movie 2* (2001) also feature haunted houses, but they lean more toward family comedy or parody rather than straight horror.)",
+    "vector_score": 1.0,
+    "graph_score": 1.0
+  },
+  {
+    "category": "Hybrid",
+    "mode": "any",
+    "question": "Sci-fi movies with Matt Damon",
+    "expected": [
+      "The Martian",
+      "Elysium",
+      "Titan A.E.",
+      "The Adjustment Bureau",
+      "Interstellar"
+    ],
+    "vector_answer": "- **Elysium** (2013) – Science Fiction, Action, Drama, Thriller  \n- **Contagion** (2011) – Drama, Thriller, Science Fiction  \n- **The Martian** (2015) – Drama, Adventure, Science Fiction",
+    "graph_answer": "Here are the sci‑fi titles that feature Matt Damon in the data:\n\n- **The Martian** (2015)  \n- **The Adjustment Bureau** (2011)  \n- **Elysium** (2013)  \n- **Titan A.E.** (2000)  \n- **Contagion** (2011)  \n\nThese are the movies listed in the graph facts as Matt Damon’s sci‑fi appearances.",
+    "vector_score": 1.0,
+    "graph_score": 1.0
+  },
+  {
+    "category": "Hybrid",
+    "mode": "any",
+    "question": "Action movies with Bruce Willis",
+    "expected": [
+      "Die Hard",
+      "Live Free or Die Hard",
+      "Armageddon",
+      "RED",
+      "The Fifth Element"
+    ],
+    "vector_answer": "- **Hudson Hawk (1991)**\n- **Bandits (2001)**\n- **RED (2010)**\n- **RED 2 (2013)**",
+    "graph_answer": "Here are the action‑genre films in the data that feature **Bruce Willis** (title + year):\n\n- **Die Hard** (1988)  \n- **Die Hard 2** (1990)  \n- **Die Hard: With a Vengeance** (1995)  \n- **The Fifth Element** (1997)  \n- **Armageddon** (1998)  \n- **The Jackal** (1997)  \n- **Bandits** (2001)  \n- **Tears of the Sun** (2003)  \n- **Live Free or Die Hard** (2007)  \n- **16 Blocks** (2006)  \n- **Sin City** (2005)  \n- **RED** (2010)  \n- **RED 2** (2013)  \n- **Looper** (2012)  \n- **The Expendables 2** (2012)",
+    "vector_score": 1.0,
+    "graph_score": 1.0
+  },
+  {
+    "category": "Hybrid",
+    "mode": "any",
+    "question": "Crime movies directed by Martin Scorsese",
+    "expected": [
+      "Goodfellas",
+      "Casino",
+      "The Departed",
+      "Taxi Driver",
+      "Mean Streets"
+    ],
+    "vector_answer": "- *Cape Fear* (1991) – Crime, Thriller; directed by Martin Scorsese  \n- *The Departed* (2006) – Drama, Thriller, Crime; directed by Martin Scorsese",
+    "graph_answer": "Here are the crime movies directed by Martin Scorsese that appear in the data:\n\n- **Cape Fear (1991)** – Crime, Thriller  \n- **The Departed (2006)** – Crime, Thriller, Drama  \n\nThese titles are listed with the crime genre in the provided context.",
+    "vector_score": 1.0,
+    "graph_score": 1.0
+  },
+  {
+    "category": "Hybrid",
+    "mode": "any",
+    "question": "Sci-fi movies similar to Interstellar with the same actor?",
+    "expected": [
+      "Contact",
+      "The Martian",
+      "Inception"
+    ],
+    "vector_answer": "I don’t have any sci‑fi movies in the provided data that both match the style of **Interstellar (2014)** and feature any of its cast members.",
+    "graph_answer": "Here are the science‑fiction titles that share cast members with **Interstellar (2014)**:\n\n- **Contact (1997)** – also stars **Matthew McConaughey**  \n- **The Martian (2015)** – also stars **Jessica Chastain**  \n- **Inception (2010)** – also stars **Michael Caine**  \n- **Children of Men (2006)** – also stars **Michael Caine**  \n- **Austin Powers in Goldmember (2002)** – also stars **Michael Caine**  \n- **Journey 2: The Mysterious Island (2012)** – also stars **Michael Caine**  \n\nThese films are all classified as science‑fiction and feature at least one actor from *Interstellar*.",
+    "vector_score": 0.0,
+    "graph_score": 1.0
+  },
+  {
+    "category": "Refusal",
+    "mode": "refuse",
+    "question": "Tell me about the TV series Prison Break.",
+    "vector_answer": "I don’t have information about the TV series *Prison Break* in my movie data.",
+    "graph_answer": "I’m sorry, but I don’t have any information about the TV series **Prison Break** in my movie data.",
+    "vector_score": 1.0,
+    "graph_score": 1.0
+  },
+  {
+    "category": "Refusal",
+    "mode": "refuse",
+    "question": "Who won the Oscar for best picture in 2030?",
+    "vector_answer": "I don’t have that information in the provided movie data.",
+    "graph_answer": "I’m sorry, but I don’t have that information in my movie data.",
+    "vector_score": 1.0,
+    "graph_score": 1.0
+  },
+  {
+    "category": "Refusal",
+    "mode": "refuse",
+    "question": "What is the plot of Avatar 5?",
+    "vector_answer": "I don’t have any information about the plot of Avatar 5 in the provided movie data.",
+    "graph_answer": "I’m sorry, but I don’t have any information about the plot of Avatar 5 in my movie data.",
+    "vector_score": 1.0,
+    "graph_score": 1.0
+  }
+]
