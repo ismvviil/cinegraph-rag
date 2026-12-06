@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pandas
+networkx
+chromadb
+groq
+python-dotenv
+pytest
