@@ -8,7 +8,8 @@ Python 3.11+, pandas, NetworkX (pickle on disk), ChromaDB (persistent, default e
 ## Structure
 - `backend/app/`: `main.py` (routes), `config.py`, `llm.py`, `graph_store.py`, `vector_store.py`, `rag.py`
 - `backend/ingestion/`: `build_graph.py`, `build_vectors.py`
-- `backend/tests/`, `mobile/`, `docs/`
+- `backend/tests/`, `docs/`
+- `mobile/`: Expo app (`App.js` chat screen, `src/api.js`, `src/config.js`)
 - `data/`: raw CSVs and generated stores (git-ignored)
 
 `movie_id` links ChromaDB documents and graph nodes.
