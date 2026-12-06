@@ -3,6 +3,8 @@
 A mobile chatbot that answers movie questions using **Graph RAG**: a knowledge graph (NetworkX) + a vector database (ChromaDB) + an LLM (gpt-oss via Groq).
 
 > University project. Topic: movies. Data: TMDB 5000 Movies.
+>
+> Project report (7 pages, with the 2-minute speech): [docs/report/CineGraph_Report.pdf](docs/report/CineGraph_Report.pdf)
 
 ## Features
 - Chat screen in a mobile app (React Native + Expo)
