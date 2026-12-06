@@ -16,7 +16,7 @@ Python 3.11+, pandas, NetworkX (pickle on disk), ChromaDB (persistent, default e
 ## Commands (run from `backend/` with the venv active)
 - Install: `pip install -r requirements.txt`
 - Ingest: `python -m ingestion.build_graph` then `python -m ingestion.build_vectors`
-- API: `uvicorn app.main:app --reload`
+- API: `uvicorn app.main:app --host 0.0.0.0 --port 8000` (docs at /docs)
 - Tests: `pytest`
 - App: `cd mobile && npx expo start`
 
