@@ -30,5 +30,7 @@ if __name__ == "__main__":
     # Quick manual check:  python -m app.vector_store "dreams and memory"
     import sys
 
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to cp1252
+
     for hit in search_movies(" ".join(sys.argv[1:]) or "dreams and memory"):
         print(f"{hit['title']} ({hit['year']}) rating={hit['rating']} dist={hit['distance']:.3f}")
