@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CineGraph – Project Report</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; color: #14141a; font-size: 10.5pt; line-height: 1.45; }
+  .page { width: 210mm; height: 297mm; padding: 13mm 18mm 16mm; position: relative; overflow: hidden; page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .foot { position: absolute; left: 18mm; right: 18mm; bottom: 8mm; display: flex; justify-content: space-between;
+          font-size: 8.5pt; color: #5b5c6b; border-top: 1px solid #d9dce3; padding-top: 2mm; }
+  h1 { font-size: 30pt; line-height: 1.05; margin: 0; letter-spacing: -0.5px; }
+  h2 { font-size: 15pt; margin: 0 0 3mm; padding-bottom: 1.5mm; border-bottom: 2px solid #d63e17; }
+  h3 { font-size: 11pt; margin: 3mm 0 1mm; color: #d63e17; }
+  p { margin: 0 0 2.5mm; }
+  ul { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: 1mm; }
+  .eyebrow { font-size: 9pt; font-weight: 700; letter-spacing: 1.6px; color: #d63e17; text-transform: uppercase; margin-bottom: 2mm; }
+  .sub { font-size: 14pt; color: #4a4a5a; margin: 1.5mm 0 2mm; }
+  .meta { font-size: 9pt; color: #5b5c6b; margin-bottom: 3mm; }
+  .cols { display: grid; grid-template-columns: 1fr 38mm; gap: 8mm; align-items: start; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .box { border: 1px solid #d9dce3; border-radius: 3mm; padding: 3mm 4mm; background: #f5f6f8; }
+  .box h3 { margin-top: 0; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 2.5mm 0; }
+  .kpi { border: 1px solid #d9dce3; border-radius: 3mm; padding: 2mm; text-align: center; }
+  .kpi b { display: block; font-size: 17pt; color: #d63e17; line-height: 1.1; }
+  .kpi span { font-size: 8.5pt; color: #4a4a5a; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 2mm 0 3mm; }
+  .step { border: 1px solid #d9dce3; border-radius: 3mm; padding: 2.5mm 3mm; font-size: 9.5pt; }
+  .step b { display: block; color: #d63e17; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-bottom: 3mm; }
+  th { text-align: left; background: #14141a; color: #fff; padding: 1.6mm 2.5mm; font-weight: 600; }
+  td { padding: 1.1mm 2.5mm; border-bottom: 1px solid #d9dce3; vertical-align: top; }
+  tr:nth-child(even) td { background: #f5f6f8; }
+  .ok { color: #0a7a3d; font-weight: 700; }
+  .fig { margin: 2mm 0 3mm; }
+  .cap { font-size: 8.5pt; color: #5b5c6b; text-align: center; margin-top: 1mm; }
+  .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
+  .shots img { width: 100%; border-radius: 3mm; border: 1px solid #d9dce3; display: block; }
+  .shots div { font-size: 8.5pt; text-align: center; color: #4a4a5a; margin-top: 1mm; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: #f5f6f8; padding: 0 1mm; border-radius: 1mm; }
+  pre { font-family: Consolas, monospace; font-size: 8.5pt; background: #f5f6f8; border: 1px solid #d9dce3; border-radius: 2mm; padding: 2.5mm 3mm; margin: 0 0 3mm; white-space: pre-wrap; }
+  .speech p { font-size: 11pt; line-height: 1.55; margin-bottom: 3mm; }
+  .note { font-size: 9pt; color: #5b5c6b; }
+</style>
+</head>
+<body>
+
+<!-- ===================== PAGE 1: THE PROJECT IN ONE PAGE ===================== -->
+<section class="page">
+  <div class="eyebrow">The project in one page</div>
+  <div class="cols">
+    <div>
+      <h1>CineGraph</h1>
+      <div class="sub">A mobile movie chatbot powered by Graph RAG</div>
+      <div class="meta">University project · Topic: movies · Author: Ismail Souifi · December 2026<br>github.com/ismvviil/cinegraph-rag</div>
+      <div class="box" style="margin-bottom:3mm"><h3>The problem</h3>
+        A plain LLM can invent facts. A RAG system that uses only vector search finds text that looks <i>similar</i>, but it misses exact facts and links between things: "all movies directed by Nolan", "actors who worked with two directors".</div>
+      <div class="box"><h3>Our solution: Graph RAG</h3>
+        We combine a <b>knowledge graph</b> (exact facts and links), a <b>vector database</b> (meaning and themes) and an <b>LLM</b> that writes the answer using only the retrieved data. If the data has no answer, the bot says so.</div>
+    </div>
+    <div><img src="../app-2-graph-nolan-movies.jpeg" style="width:100%;border-radius:4mm;border:1px solid #d9dce3"></div>
+  </div>
+
+  <h3>How it works</h3>
+  <div class="steps">
+    <div class="step"><b>1. Detect</b>Find movie, person and genre names in the question.</div>
+    <div class="step"><b>2. Retrieve</b>Graph lookup for exact facts, ChromaDB search for similar movies.</div>
+    <div class="step"><b>3. Merge</b>Put both results in one prompt with a strict rule: answer only from it.</div>
+    <div class="step"><b>4. Answer</b>The LLM replies; the app shows the answer and the source movies.</div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><b>4,803</b><span>movies (TMDB 5000)</span></div>
+    <div class="kpi"><b>22,071</b><span>graph nodes, 53,748 links</span></div>
+    <div class="kpi"><b>95% vs 62%</b><span>Graph RAG vs vector-only</span></div>
+    <div class="kpi"><b>23</b><span>automated tests passing</span></div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <h3>Tech stack</h3>
+      <table>
+        <tr><th>Part</th><th>Tool</th></tr>
+        <tr><td>Data</td><td>TMDB 5000 Movies, pandas</td></tr>
+        <tr><td>Graph</td><td>NetworkX</td></tr>
+        <tr><td>Vector database</td><td>ChromaDB</td></tr>
+        <tr><td>LLM</td><td>Groq, openai/gpt-oss-120b</td></tr>
+        <tr><td>Backend</td><td>Python, FastAPI</td></tr>
+        <tr><td>Mobile app</td><td>React Native, Expo</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3>Requirements met</h3>
+      <table>
+        <tr><td><span class="ok">✓</span> Free topic: movies</td></tr>
+        <tr><td><span class="ok">✓</span> Graph RAG</td></tr>
+        <tr><td><span class="ok">✓</span> Any LLM: gpt-oss-120b</td></tr>
+        <tr><td><span class="ok">✓</span> Graphical mobile chatbot</td></tr>
+        <tr><td><span class="ok">✓</span> Graph system and ChromaDB</td></tr>
+        <tr><td><span class="ok">✓</span> Published on GitHub</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="box"><b>Key result.</b> On 21 test questions Graph RAG scored 95% against 62% for vector-only RAG, and 100% against 0% on multi-hop questions. Both refuse questions the data cannot answer.</div>
+  <div class="foot"><span>CineGraph · Graph RAG movie chatbot</span><span>1 / 7</span></div>
+</section>
+
+<!-- ===================== PAGE 2: REQUIREMENTS + ARCHITECTURE ===================== -->
+<section class="page">
+  <h2>1. Goal and requirements</h2>
+  <p>The goal is a chatbot that answers movie questions <b>accurately and honestly</b>, using Graph RAG, with a graphical mobile interface.</p>
+  <table>
+    <tr><th>Requirement (from the teacher)</th><th>How we met it</th></tr>
+    <tr><td>Free topic</td><td>Movies, with the TMDB 5000 dataset (4,803 movies, 1916 to 2017).</td></tr>
+    <tr><td>Graph RAG</td><td>Knowledge graph and vector search are both used for every question.</td></tr>
+    <tr><td>Any LLM</td><td>Groq API with <code>openai/gpt-oss-120b</code>.</td></tr>
+    <tr><td>Graphical interface, mobile preferred</td><td>React Native app (Expo Go) with a chat screen and movie cards.</td></tr>
+    <tr><td>A graph system and ChromaDB</td><td>NetworkX graph and a persistent ChromaDB collection.</td></tr>
+    <tr><td>Published on GitHub</td><td>github.com/ismvviil/cinegraph-rag, with README and tests.</td></tr>
+  </table>
+
+  <h2 style="margin-top:6mm">2. Architecture</h2>
+  <div class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 502" width="100%" font-family="'Segoe UI', Arial, sans-serif"><defs><marker id="h" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" markerUnits="strokeWidth"><path d="M0 0 L4 2 L0 4 Z" fill="#6b6b7d"/></marker></defs><rect x="0.5" y="0.5" width="699" height="299" rx="14" fill="#f5f6f8" stroke="#d9dce3"/><text x="16" y="22" text-anchor="start" font-size="10" fill="#5b5c6b" font-weight="600" letter-spacing="1">ONLINE · ANSWERING A QUESTION</text><rect x="0.5" y="330.5" width="699" height="169" rx="14" fill="#f5f6f8" stroke="#d9dce3"/><text x="16" y="352" text-anchor="start" font-size="10" fill="#5b5c6b" font-weight="600" letter-spacing="1">OFFLINE · BUILD ONCE (INGESTION)</text><line x1="124" y1="130" x2="156.0" y2="130.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round" marker-end="url(#h)"/><line x1="160" y1="160" x2="128.0" y2="160.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round" marker-end="url(#h)"/><line x1="272" y1="145" x2="294.0" y2="145.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round"/><line x1="294" y1="82" x2="294.0" y2="208.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round"/><line x1="294" y1="82" x2="312.0" y2="82.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round" marker-end="url(#h)"/><line x1="294" y1="208" x2="312.0" y2="208.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round" marker-end="url(#h)"/><line x1="494" y1="82" x2="516.0" y2="82.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round"/><line x1="494" y1="208" x2="516.0" y2="208.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round"/><line x1="516" y1="82" x2="516.0" y2="208.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round"/><line x1="516" y1="145" x2="534.0" y2="145.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round" marker-end="url(#h)"/><line x1="611" y1="191" x2="611.0" y2="282.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round"/><line x1="611" y1="282" x2="216.0" y2="282.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round"/><line x1="216" y1="282" x2="216.0" y2="194.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round" marker-end="url(#h)"/><text x="414" y="274" text-anchor="middle" font-size="10.5" fill="#5b5c6b" font-weight="400">answer + source movies</text><line x1="134" y1="428" x2="166.0" y2="428.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round" marker-end="url(#h)"/><line x1="278" y1="428" x2="314.0" y2="428.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round"/><line x1="314" y1="400" x2="314.0" y2="464.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round"/><line x1="314" y1="400" x2="346.0" y2="400.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round" marker-end="url(#h)"/><line x1="314" y1="464" x2="346.0" y2="464.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round" marker-end="url(#h)"/><line x1="420" y1="372" x2="420.0" y2="305.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="5 5" marker-end="url(#h)"/><line x1="560" y1="464" x2="640.0" y2="464.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="5 5"/><line x1="640" y1="464" x2="640.0" y2="305.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="5 5" marker-end="url(#h)"/><text x="432" y="322" text-anchor="start" font-size="10.5" fill="#5b5c6b" font-weight="400">loaded at start-up</text><rect x="16.5" y="100.5" width="107" height="89" rx="9" fill="#ffffff" stroke="#b9bcc8" stroke-width="1"/><text x="70.0" y="133.0" text-anchor="middle" font-size="12" font-weight="700" fill="#14141a">Mobile app</text><text x="70.0" y="149.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a4a5a">React Native</text><text x="70.0" y="165.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a4a5a">+ Expo Go</text><rect x="160.5" y="100.5" width="111" height="89" rx="9" fill="#ffffff" stroke="#b9bcc8" stroke-width="1"/><text x="216.0" y="133.0" text-anchor="middle" font-size="12" font-weight="700" fill="#14141a">FastAPI</text><text x="216.0" y="149.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a4a5a">POST /chat</text><text x="216.0" y="165.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a4a5a">GET /health</text><rect x="316.5" y="44.5" width="177" height="75" rx="9" fill="#fff1ec" stroke="#d63e17" stroke-width="1"/><text x="405.0" y="70.0" text-anchor="middle" font-size="12" font-weight="700" fill="#14141a">Graph retrieval</text><text x="405.0" y="86.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a4a5a">detect entities +</text><text x="405.0" y="102.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a4a5a">NetworkX lookup</text><rect x="316.5" y="170.5" width="177" height="75" rx="9" fill="#e8f7fb" stroke="#0e9fbc" stroke-width="1"/><text x="405.0" y="196.0" text-anchor="middle" font-size="12" font-weight="700" fill="#14141a">Vector retrieval</text><text x="405.0" y="212.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a4a5a">ChromaDB</text><text x="405.0" y="228.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a4a5a">top-k similar movies</text><rect x="538.5" y="100.5" width="145" height="89" rx="9" fill="#fdecee" stroke="#d4101c" stroke-width="1"/><text x="611.0" y="133.0" text-anchor="middle" font-size="12" font-weight="700" fill="#14141a">Merge + LLM</text><text x="611.0" y="149.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a4a5a">graph facts + movies</text><text x="611.0" y="165.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a4a5a">Groq · gpt-oss-120b</text><rect x="16.5" y="392.5" width="117" height="71" rx="9" fill="#ffffff" stroke="#b9bcc8" stroke-width="1"/><text x="75.0" y="424.0" text-anchor="middle" font-size="12" font-weight="700" fill="#14141a">TMDB CSVs</text><text x="75.0" y="440.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a4a5a">movies + credits</text><rect x="170.5" y="392.5" width="107" height="71" rx="9" fill="#ffffff" stroke="#b9bcc8" stroke-width="1"/><text x="224.0" y="424.0" text-anchor="middle" font-size="12" font-weight="700" fill="#14141a">pandas</text><text x="224.0" y="440.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a4a5a">clean + parse</text><rect x="350.5" y="372.5" width="209" height="55" rx="9" fill="#fff1ec" stroke="#d63e17" stroke-width="1"/><text x="455.0" y="396.0" text-anchor="middle" font-size="12" font-weight="700" fill="#14141a">NetworkX graph</text><text x="455.0" y="412.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a4a5a">22,071 nodes · 53,748 edges</text><rect x="350.5" y="436.5" width="209" height="55" rx="9" fill="#e8f7fb" stroke="#0e9fbc" stroke-width="1"/><text x="455.0" y="460.0" text-anchor="middle" font-size="12" font-weight="700" fill="#14141a">ChromaDB</text><text x="455.0" y="476.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a4a5a">4,803 movie documents</text></svg><div class="cap">Figure 1. Architecture: the build step (bottom) is run once; the answering path (top) runs for every question.</div></div>
+  <ul>
+    <li><b>Offline (once):</b> pandas cleans the two CSV files. One script builds the graph, another builds the ChromaDB collection (one text document per movie).</li>
+    <li><b>Online (each question):</b> the app sends the question to FastAPI. The backend queries the graph and ChromaDB, merges the results, asks the LLM and returns the answer with its source movies.</li>
+    <li><b>The link:</b> the same <code>movie_id</code> identifies a movie in the graph and in ChromaDB.</li>
+  </ul>
+  <div class="foot"><span>CineGraph · Graph RAG movie chatbot</span><span>2 / 7</span></div>
+</section>
+
+<!-- ===================== PAGE 3: DATA, GRAPH, HOW A QUESTION IS ANSWERED ===================== -->
+<section class="page">
+  <h2>3. Data and knowledge graph</h2>
+  <p>We join <code>tmdb_5000_movies.csv</code> and <code>tmdb_5000_credits.csv</code>, parse the JSON columns (genres, cast, crew) and keep the <b>8 top-billed actors</b> per movie to keep the graph small and clean.</p>
+  <div class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 52 700 192" width="100%" font-family="'Segoe UI', Arial, sans-serif"><defs><marker id="h" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" markerUnits="strokeWidth"><path d="M0 0 L4 2 L0 4 Z" fill="#6b6b7d"/></marker></defs><line x1="178" y1="84" x2="271.0" y2="84.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round" marker-end="url(#h)"/><text x="226" y="78" text-anchor="middle" font-size="10" fill="#5b5c6b" font-weight="400">ACTED_IN</text><line x1="178" y1="110" x2="271.0" y2="110.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round" marker-end="url(#h)"/><text x="226" y="126" text-anchor="middle" font-size="10" fill="#5b5c6b" font-weight="400">DIRECTED</text><line x1="425" y1="97" x2="518.0" y2="97.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round" marker-end="url(#h)"/><text x="473" y="91" text-anchor="middle" font-size="10" fill="#5b5c6b" font-weight="400">HAS_GENRE</text><line x1="350" y1="132" x2="350.0" y2="175.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="5 5"/><text x="360" y="158" text-anchor="start" font-size="10" fill="#5b5c6b" font-weight="400">same movie_id</text><rect x="28.5" y="64.5" width="149" height="65" rx="9" fill="#fff1ec" stroke="#d63e17" stroke-width="1"/><text x="103.0" y="93.0" text-anchor="middle" font-size="12" font-weight="700" fill="#14141a">Person</text><text x="103.0" y="109.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a4a5a">17,248 people</text><rect x="275.5" y="64.5" width="149" height="65" rx="9" fill="#e8f7fb" stroke="#0e9fbc" stroke-width="1"/><text x="350.0" y="93.0" text-anchor="middle" font-size="12" font-weight="700" fill="#14141a">Movie</text><text x="350.0" y="109.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a4a5a">4,803 movies</text><rect x="522.5" y="64.5" width="149" height="65" rx="9" fill="#ffffff" stroke="#b9bcc8" stroke-width="1"/><text x="597.0" y="93.0" text-anchor="middle" font-size="12" font-weight="700" fill="#14141a">Genre</text><text x="597.0" y="109.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a4a5a">20 genres</text><rect x="190.5" y="176.5" width="319" height="51" rx="9" fill="#e8f7fb" stroke="#0e9fbc" stroke-width="1"/><text x="350.0" y="198.0" text-anchor="middle" font-size="12" font-weight="700" fill="#14141a">ChromaDB document (one per movie)</text><text x="350.0" y="214.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a4a5a">text + title, year, genres, rating</text></svg><div class="cap">Figure 2. Graph model: 22,071 nodes (4,803 movies, 17,248 people, 20 genres) and 53,748 links.</div></div>
+  <ul>
+    <li><b>Why NetworkX:</b> no server to install; the graph is saved as one file and loaded in memory.</li>
+    <li><b>Why ChromaDB with its default embeddings:</b> no extra model to set up, and it matches the teacher's requirement.</li>
+  </ul>
+
+  <h2 style="margin-top:5mm">4. How a question is answered</h2>
+  <ol style="margin:0 0 3mm;padding-left:5mm">
+    <li><b>Entity detection:</b> names of movies, people and genres are matched against the graph (longest name wins; a last name alone works only if it clearly identifies one person).</li>
+    <li><b>Graph retrieval:</b> a person's movies, movies shared by two people, or people who worked with both of two others (multi-hop).</li>
+    <li><b>Vector retrieval:</b> the most similar movies from ChromaDB.</li>
+    <li><b>Merge and ask:</b> both contexts go to the LLM with a strict system prompt.</li>
+    <li><b>Sources:</b> only movies that the answer actually names are returned as sources.</li>
+  </ol>
+  <div class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 206" width="100%" font-family="'Segoe UI', Arial, sans-serif"><defs><marker id="h" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" markerUnits="strokeWidth"><path d="M0 0 L4 2 L0 4 Z" fill="#6b6b7d"/></marker></defs><text x="0" y="16" text-anchor="start" font-size="12" fill="#14141a" font-weight="700">Example: “Which actors played in both a Nolan and a Tarantino movie?”</text><rect x="0.5" y="40.5" width="89" height="55" rx="9" fill="#fff1ec" stroke="#d63e17" stroke-width="1"/><text x="45.0" y="64.0" text-anchor="middle" font-size="12" font-weight="700" fill="#14141a">Christopher</text><text x="45.0" y="80.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a4a5a">Nolan</text><rect x="153.5" y="40.5" width="89" height="55" rx="9" fill="#e8f7fb" stroke="#0e9fbc" stroke-width="1"/><text x="198.0" y="72.0" text-anchor="middle" font-size="12" font-weight="700" fill="#14141a">Inception</text><rect x="305.5" y="40.5" width="89" height="55" rx="9" fill="#fff1ec" stroke="#d63e17" stroke-width="2.2"/><text x="350.0" y="64.0" text-anchor="middle" font-size="12" font-weight="700" fill="#14141a">Leonardo</text><text x="350.0" y="80.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a4a5a">DiCaprio</text><rect x="458.5" y="40.5" width="89" height="55" rx="9" fill="#e8f7fb" stroke="#0e9fbc" stroke-width="1"/><text x="503.0" y="64.0" text-anchor="middle" font-size="12" font-weight="700" fill="#14141a">Django</text><text x="503.0" y="80.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a4a5a">Unchained</text><rect x="610.5" y="40.5" width="89" height="55" rx="9" fill="#fff1ec" stroke="#d63e17" stroke-width="1"/><text x="655.0" y="64.0" text-anchor="middle" font-size="12" font-weight="700" fill="#14141a">Quentin</text><text x="655.0" y="80.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a4a5a">Tarantino</text><line x1="90" y1="68" x2="149.0" y2="68.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round" marker-end="url(#h)"/><text x="121" y="61" text-anchor="middle" font-size="9.5" fill="#5b5c6b" font-weight="400">DIRECTED</text><line x1="305" y1="68" x2="247.0" y2="68.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round" marker-end="url(#h)"/><text x="274" y="61" text-anchor="middle" font-size="9.5" fill="#5b5c6b" font-weight="400">ACTED_IN</text><line x1="395" y1="68" x2="454.0" y2="68.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round" marker-end="url(#h)"/><text x="426" y="61" text-anchor="middle" font-size="9.5" fill="#5b5c6b" font-weight="400">ACTED_IN</text><line x1="610" y1="68" x2="552.0" y2="68.0" stroke="#6b6b7d" stroke-width="1.6" stroke-linecap="round" marker-end="url(#h)"/><text x="580" y="61" text-anchor="middle" font-size="9.5" fill="#5b5c6b" font-weight="400">DIRECTED</text><text x="0" y="124" text-anchor="start" font-size="11.5" fill="#4a4a5a" font-weight="400">1.  Nolan → DIRECTED → the movies he directed</text><text x="350" y="124" text-anchor="start" font-size="11.5" fill="#4a4a5a" font-weight="400">2.  ACTED_IN backwards → every actor of those movies</text><text x="0" y="144" text-anchor="start" font-size="11.5" fill="#4a4a5a" font-weight="400">3.  Same two steps for Quentin Tarantino</text><text x="350" y="144" text-anchor="start" font-size="11.5" fill="#4a4a5a" font-weight="400">4.  Keep the actors that appear in both lists</text><rect x="0.5" y="158.5" width="699" height="42" rx="9" fill="#fff1ec" stroke="#d63e17"/><text x="14" y="177" text-anchor="start" font-size="11.5" fill="#14141a" font-weight="700">Exact answer from the graph: Leonardo DiCaprio (Inception, Django Unchained).</text><text x="14" y="193" text-anchor="start" font-size="10.5" fill="#4a4a5a" font-weight="400">Vector search alone cannot follow this chain: it finds similar text, not links between people.</text></svg><div class="cap">Figure 3. A multi-hop question solved by walking the graph.</div></div>
+  <div class="box"><h3>Anti-hallucination rules</h3>
+    The LLM may use only the given context. Graph facts count as exact; similar movies count as loose hints. If the context has no answer, it must say "I don't have that information in my movie data."</div>
+  <div class="foot"><span>CineGraph · Graph RAG movie chatbot</span><span>3 / 7</span></div>
+</section>
+
+<!-- ===================== PAGE 4: BACKEND + APP ===================== -->
+<section class="page">
+  <h2>5. Backend and mobile app</h2>
+  <h3 style="margin-top:0">FastAPI backend</h3>
+  <table>
+    <tr><th style="width:30%">Endpoint</th><th>Purpose</th></tr>
+    <tr><td><code>GET /health</code></td><td>Tells the app the server is up (green or red dot in the app).</td></tr>
+    <tr><td><code>POST /chat</code></td><td>Takes <code>{"question": "..."}</code>, returns the answer and the source movies.</td></tr>
+  </table>
+  <pre>{ "answer": "Christopher Nolan directed ...",
+  "sources": [ { "movie_id": 27205, "title": "Inception", "year": 2010, "rating": 8.1, "genres": ["Action", ...] } ] }</pre>
+  <p>Errors are explicit: an empty question gives <b>422</b>; if the LLM service fails the API gives <b>502</b> with a short message the app can display. The Groq key stays in <code>backend/.env</code>, which Git ignores.</p>
+
+  <h3>React Native app (Expo)</h3>
+  <ul>
+    <li>Chat screen with message bubbles, a typing indicator and an error bubble with a <b>Try again</b> button.</li>
+    <li>Welcome screen with four example questions, labelled Graph, Multi-hop, Vector and Hybrid.</li>
+    <li>Answers shown with <b>movie cards</b> (title, year, rating, genre colour) for the sources.</li>
+    <li>Live <b>Online / Offline</b> indicator based on <code>/health</code>.</li>
+  </ul>
+  <div class="shots">
+    <div><img src="../app-1-home-examples.jpeg"><div>Home</div></div>
+    <div><img src="../app-2-graph-nolan-movies.jpeg"><div>Graph question</div></div>
+    <div><img src="../app-3-multihop-nolan-tarantino.jpeg"><div>Multi-hop question</div></div>
+    <div><img src="../app-4-vector-dreams-memory.jpeg"><div>Vector question</div></div>
+  </div>
+  <div class="foot"><span>CineGraph · Graph RAG movie chatbot</span><span>4 / 7</span></div>
+</section>
+
+<!-- ===================== PAGE 5: EVALUATION + LIMITS ===================== -->
+<section class="page">
+  <h2>6. Evaluation: vector-only RAG vs Graph RAG</h2>
+  <p>We wrote <b>21 questions</b> in five categories, each with an expected result checked automatically. Both systems use the same LLM. Vector-only gets 10 similar movies; Graph RAG gets 5 similar movies plus graph facts.</p>
+  <div class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 292" width="100%" font-family="'Segoe UI', Arial, sans-serif"><defs><marker id="h" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" markerUnits="strokeWidth"><path d="M0 0 L4 2 L0 4 Z" fill="#6b6b7d"/></marker></defs><rect x="0" y="4" width="12" height="12" rx="2" fill="#8d93a3"/><text x="18" y="14" text-anchor="start" font-size="11" fill="#4a4a5a" font-weight="400">Vector-only RAG</text><rect x="150" y="4" width="12" height="12" rx="2" fill="#d63e17"/><text x="168" y="14" text-anchor="start" font-size="11" fill="#4a4a5a" font-weight="400">Graph RAG</text><line x1="150" y1="30" x2="150" y2="290" stroke="#b9bcc8"/><text x="0" y="62" text-anchor="start" font-size="11.5" fill="#14141a" font-weight="400">Graph (6 questions)</text><rect x="150" y="40" width="308.2" height="14" fill="#8d93a3"/><text x="464.2" y="51" text-anchor="start" font-size="11" fill="#4a4a5a" font-weight="400">67%</text><rect x="150" y="57" width="459.99999999999994" height="14" fill="#d63e17"/><text x="616.0" y="68" text-anchor="start" font-size="11" fill="#14141a" font-weight="700">100%</text><text x="0" y="104" text-anchor="start" font-size="11.5" fill="#14141a" font-weight="400">Multi-hop (3)</text><rect x="150" y="82" width="0.1" height="14" fill="#8d93a3"/><text x="156.0" y="93" text-anchor="start" font-size="11" fill="#4a4a5a" font-weight="400">0%</text><rect x="150" y="99" width="459.99999999999994" height="14" fill="#d63e17"/><text x="616.0" y="110" text-anchor="start" font-size="11" fill="#14141a" font-weight="700">100%</text><text x="0" y="146" text-anchor="start" font-size="11.5" fill="#14141a" font-weight="400">Vector (5)</text><rect x="150" y="124" width="276.0" height="14" fill="#8d93a3"/><text x="432.0" y="135" text-anchor="start" font-size="11" fill="#4a4a5a" font-weight="400">60%</text><rect x="150" y="141" width="368.0" height="14" fill="#d63e17"/><text x="524.0" y="152" text-anchor="start" font-size="11" fill="#14141a" font-weight="700">80%</text><text x="0" y="188" text-anchor="start" font-size="11.5" fill="#14141a" font-weight="400">Hybrid (4)</text><rect x="150" y="166" width="345.0" height="14" fill="#8d93a3"/><text x="501.0" y="177" text-anchor="start" font-size="11" fill="#4a4a5a" font-weight="400">75%</text><rect x="150" y="183" width="459.99999999999994" height="14" fill="#d63e17"/><text x="616.0" y="194" text-anchor="start" font-size="11" fill="#14141a" font-weight="700">100%</text><text x="0" y="230" text-anchor="start" font-size="11.5" fill="#14141a" font-weight="400">Refusal (3)</text><rect x="150" y="208" width="459.99999999999994" height="14" fill="#8d93a3"/><text x="616.0" y="219" text-anchor="start" font-size="11" fill="#4a4a5a" font-weight="400">100%</text><rect x="150" y="225" width="459.99999999999994" height="14" fill="#d63e17"/><text x="616.0" y="236" text-anchor="start" font-size="11" fill="#14141a" font-weight="700">100%</text><text x="0" y="272" text-anchor="start" font-size="11.5" fill="#14141a" font-weight="700">All (21)</text><rect x="150" y="250" width="285.2" height="14" fill="#8d93a3"/><text x="441.2" y="261" text-anchor="start" font-size="11" fill="#4a4a5a" font-weight="700">62%</text><rect x="150" y="267" width="436.99999999999994" height="14" fill="#d63e17"/><text x="593.0" y="278" text-anchor="start" font-size="11" fill="#14141a" font-weight="700">95%</text></svg><div class="cap">Figure 4. Score per category (share of the expected answer found).</div></div>
+  <ul>
+    <li><b>Graph and multi-hop questions:</b> vector search returns only part of a list (about half of Nolan's movies) and cannot follow links such as "actor in a Nolan movie and a Tarantino movie". The graph answers them exactly.</li>
+    <li><b>Refusals:</b> both systems admit when the data cannot answer (TV series, future events).</li>
+    <li><b>Honest caveats:</b> the questions and expected answers were written by us, so graph-style questions are favoured; "dreams and memory" failed for both because the default embedding model did not find <i>Inception</i>; with 5 vector questions one question moves the score by 20 points.</li>
+  </ul>
+
+  <h2 style="margin-top:5mm">7. Limitations and future work</h2>
+  <div class="grid2">
+    <div><h3 style="margin-top:0">Limitations</h3>
+      <ul>
+        <li>Movies only, from 1916 to 2017; no TV series.</li>
+        <li>Only the 8 top-billed actors per movie.</li>
+        <li>A small default embedding model.</li>
+        <li>No conversation memory: each question stands alone.</li>
+        <li>Small evaluation (21 questions).</li>
+      </ul></div>
+    <div><h3 style="margin-top:0">Possible next steps</h3>
+      <ul>
+        <li>Conversation memory for follow-up questions.</li>
+        <li>A stronger embedding model.</li>
+        <li>Movie posters from the TMDB API.</li>
+        <li>A graph visualization of a movie's connections.</li>
+        <li>A larger dataset and a larger evaluation.</li>
+      </ul></div>
+  </div>
+  <div class="foot"><span>CineGraph · Graph RAG movie chatbot</span><span>5 / 7</span></div>
+</section>
+
+<!-- ===================== PAGE 6: PROCESS + CONCLUSION ===================== -->
+<section class="page">
+  <h2>8. How we worked</h2>
+  <p>We built the project in eight milestones. Each one used its own Git branch, small commits in the Conventional Commits style, and was merged into <code>main</code> once it worked.</p>
+  <table>
+    <tr><th style="width:5%">#</th><th style="width:27%">Milestone</th><th>Result</th></tr>
+    <tr><td>1</td><td>Repository setup</td><td>Folder structure, README, CLAUDE.md, .gitignore, .env.example, MIT license</td></tr>
+    <tr><td>2</td><td>Data exploration</td><td>4,803 movies parsed; missing values measured (30 without director)</td></tr>
+    <tr><td>3</td><td>Knowledge graph</td><td>22,071 nodes, 53,748 links, saved as one file</td></tr>
+    <tr><td>4</td><td>Vector store</td><td>4,803 documents in ChromaDB, linked by <code>movie_id</code></td></tr>
+    <tr><td>5</td><td>Graph RAG pipeline</td><td>Entity detection, graph queries, Groq call, strict prompt</td></tr>
+    <tr><td>6</td><td>FastAPI backend</td><td><code>/chat</code> and <code>/health</code>, error handling, API tests</td></tr>
+    <tr><td>7</td><td>Mobile app</td><td>Chat UI, movie cards, example questions, retry, status</td></tr>
+    <tr><td>8</td><td>Evaluation and docs</td><td>21-question benchmark, report, diagrams, screenshots</td></tr>
+  </table>
+  <h3>Decisions worth explaining</h3>
+  <ul>
+    <li><b>No LangChain:</b> plain Python, so every step can be explained.</li>
+    <li><b>LLM changed:</b> Groq no longer offered a Llama chat model for our key, so we use <code>gpt-oss-120b</code> (any LLM was allowed).</li>
+    <li><b>Bugs found by testing:</b> 30 movies without a director created a fake "nan" person (fixed and tested); the answer's source list showed unrelated movies, so sources now include only movies named in the answer.</li>
+  </ul>
+  <h3>Quality and security</h3>
+  <ul>
+    <li><b>23 automated tests</b> (graph, vector documents, API with a fake LLM, evaluation scoring); none of them uses the LLM quota.</li>
+    <li>The API key lives only in <code>backend/.env</code>, which is git-ignored. Raw data and generated databases are not committed; the README explains how to rebuild them.</li>
+  </ul>
+  <h2 style="margin-top:5mm">9. Conclusion</h2>
+  <p>CineGraph shows that adding a knowledge graph to a vector-based RAG system makes answers about people, movies and their links <b>exact and complete</b>, while the vector side keeps answers about themes flexible. The strict prompt keeps the bot honest. The result is a working mobile app, a simple code base that can be explained part by part, and a measured improvement of <b>62% to 95%</b> on our test set.</p>
+  <div class="foot"><span>CineGraph · Graph RAG movie chatbot</span><span>6 / 7</span></div>
+</section>
+
+<!-- ===================== PAGE 7: SPEECH ===================== -->
+<section class="page">
+  <h2>10. Two-minute presentation speech</h2>
+  <p class="note">About 274 words, roughly two minutes at a calm speaking pace. Slides to show: the architecture diagram (Figure 1), the multi-hop example (Figure 3), the evaluation chart (Figure 4), and the app screenshots.</p>
+  <div class="speech"><p>Hello everyone. Our project is CineGraph, a mobile chatbot that answers questions about movies using Graph RAG.</p><p>The problem is simple. A normal chatbot can invent facts, and a RAG system based only on vector search finds text that looks similar, but it struggles with exact facts and with questions that connect several things, like “Which actors played in both a Nolan and a Tarantino movie?”.</p><p>Our solution combines three parts. First, a knowledge graph built with NetworkX from the TMDB movie dataset: about twenty-two thousand nodes, movies, people and genres, linked by “directed”, “acted in” and “has genre”. Second, a ChromaDB vector database, which finds movies by meaning, for example “a movie about dreams and memory”. Third, a large language model through Groq, which writes the final answer.</p><p>When the user asks a question in the app, our FastAPI backend detects the names in it, asks the graph for exact facts, searches ChromaDB for similar movies, and merges both results into one prompt for the model, with one strict rule: answer only from this data. If the data does not contain the answer, the bot says so instead of inventing something. The app shows the answer together with the source movies.</p><p>We tested twenty-one questions, comparing vector-only RAG with our Graph RAG. Graph RAG scored ninety-five percent against sixty-two percent, and on multi-hop questions it scored one hundred percent against zero.</p><p>The code is simple and explainable, covered by twenty-three tests, and published on GitHub. The limits are that we use movies only, up to 2017, and there is no conversation memory yet. Thank you. I am happy to show a live demo.</p></div>
+  <h3>Live demo checklist</h3>
+  <ol style="margin:0;padding-left:5mm">
+    <li>Terminal 1, in <code>backend</code>: activate the venv, run <code>uvicorn app.main:app --host 0.0.0.0 --port 8000</code>, wait for "startup complete".</li>
+    <li>Terminal 2, in <code>mobile</code>: run <code>npx expo start</code> and scan the QR code. Phone and PC on the same Wi-Fi.</li>
+    <li>Ask: "Which movies did Christopher Nolan direct?", then the Nolan and Tarantino question, then "Recommend a movie about dreams and memory.", then a question the data cannot answer.</li>
+  </ol>
+  <div class="foot"><span>CineGraph · Graph RAG movie chatbot</span><span>7 / 7</span></div>
+</section>
+
+</body>
+</html>
