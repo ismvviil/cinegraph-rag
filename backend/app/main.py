@@ -38,6 +38,8 @@ class Source(BaseModel):
     movie_id: int
     title: str
     year: int | None = None
+    rating: float | None = None
+    genres: list[str] = []
 
 
 class ChatResponse(BaseModel):
