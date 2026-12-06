@@ -7,7 +7,8 @@ Python 3.11+, pandas, NetworkX (pickle on disk), ChromaDB (persistent, default e
 
 ## Structure
 - `backend/app/`: `main.py` (routes), `config.py`, `llm.py`, `graph_store.py`, `vector_store.py`, `rag.py`
-- `backend/ingestion/`: `build_graph.py`, `build_vectors.py`
+- `backend/ingestion/`: `data_loader.py`, `build_graph.py`, `build_vectors.py`, `explore_data.py`
+- `backend/evaluation/`: 21 questions + `run_eval.py` (vector-only vs Graph RAG)
 - `backend/tests/`, `docs/`
 - `mobile/`: Expo app (`App.js` chat screen, `src/api.js`, `src/config.js`)
 - `data/`: raw CSVs and generated stores (git-ignored)
@@ -19,6 +20,7 @@ Python 3.11+, pandas, NetworkX (pickle on disk), ChromaDB (persistent, default e
 - Ingest: `python -m ingestion.build_graph` then `python -m ingestion.build_vectors`
 - API: `uvicorn app.main:app --host 0.0.0.0 --port 8000` (docs at /docs)
 - Tests: `pytest`
+- Evaluation: `python -m evaluation.run_eval` (uses the Groq key)
 - App: `cd mobile && npx expo start`
 
 ## Code style
