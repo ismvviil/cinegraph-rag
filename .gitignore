@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets (never commit the real key)
+.env
+
+# Data and generated stores (rebuild with the ingestion scripts)
+data/*
+!data/.gitkeep
+chroma_db/
+*.pkl
+*.graphml
+
+# Node / Expo
+node_modules/
+.expo/
+dist/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Teacher's project brief (local only)
+CineGraph_Project_Plan.pdf
