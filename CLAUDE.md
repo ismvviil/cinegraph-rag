@@ -3,7 +3,7 @@
 University project: a movie chatbot using Graph RAG (NetworkX graph + ChromaDB + Groq LLM), with a FastAPI backend and an Expo mobile app. Priority: simple, explainable code. The author must be able to present every part.
 
 ## Stack
-Python 3.11+, pandas, NetworkX (pickle on disk), ChromaDB (persistent, default embeddings), Groq (`llama-3.3-70b-versatile`), FastAPI, React Native + Expo.
+Python 3.11+, pandas, NetworkX (pickle on disk), ChromaDB (persistent, default embeddings), Groq (`openai/gpt-oss-120b`), FastAPI, React Native + Expo.
 
 ## Structure
 - `backend/app/`: `main.py` (routes), `config.py`, `llm.py`, `graph_store.py`, `vector_store.py`, `rag.py`

@@ -1,6 +1,6 @@
 # CineGraph
 
-A mobile chatbot that answers movie questions using **Graph RAG**: a knowledge graph (NetworkX) + a vector database (ChromaDB) + an LLM (Llama via Groq).
+A mobile chatbot that answers movie questions using **Graph RAG**: a knowledge graph (NetworkX) + a vector database (ChromaDB) + an LLM (gpt-oss via Groq).
 
 > University project. Topic: movies. Data: TMDB 5000 Movies.
 
@@ -44,7 +44,7 @@ flowchart TD
 | Data | TMDB 5000 Movies (Kaggle) + pandas |
 | Vector DB | ChromaDB (persistent) |
 | Graph | NetworkX (saved to disk) |
-| LLM | Groq API, `llama-3.3-70b-versatile` |
+| LLM | Groq API, `openai/gpt-oss-120b` |
 | Backend | FastAPI |
 | Mobile | React Native + Expo (Expo Go) |
 
