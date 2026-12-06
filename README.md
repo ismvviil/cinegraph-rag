@@ -67,8 +67,8 @@ They are git-ignored.
 
 ### Build the stores (run once)
 ```bash
-python -m ingestion.build_graph      # coming in milestone 3
-python -m ingestion.build_vectors    # coming in milestone 4
+python -m ingestion.build_graph      # ~1 min, writes data/movie_graph.pkl
+python -m ingestion.build_vectors    # ~2 min, writes data/chroma_db/
 ```
 
 ### Run the API
@@ -97,8 +97,38 @@ cd backend && pytest
 - Recommend a movie about dreams and memory. (vector)
 - Sci-fi movies similar to Interstellar with the same actor? (hybrid)
 
+## Evaluation: vector-only RAG vs Graph RAG
+21 questions with automatic scoring, same LLM for both systems
+(details and every question in [docs/evaluation.md](docs/evaluation.md)).
+
+| Category | Questions | Vector-only | Graph RAG |
+|---|---|---|---|
+| Graph (who directed / played in what) | 6 | 67% | 100% |
+| Multi-hop (actors linked to two directors) | 3 | 0% | 100% |
+| Vector (themes, recommendations) | 5 | 60% | 80% |
+| Hybrid (graph + meaning) | 4 | 75% | 100% |
+| Refusal (data can't answer) | 3 | 100% | 100% |
+| **All** | 21 | **62%** | **95%** |
+
+Run it yourself (about 42 LLM calls): `cd backend && python -m evaluation.run_eval`
+
+How to read this: vector search finds *similar text*, so it misses complete lists
+(only half of Nolan's movies) and cannot follow links such as "actor in a Nolan movie AND
+a Tarantino movie". The graph gives exact facts. Both systems refuse questions the data
+can't answer.
+
 ## Screenshots
-_To be added._
+| Recommendation (vector) | Director's movies (graph) | No data, no guessing |
+|---|---|---|
+| ![vector](docs/screenshot-1-vector-recommendation.jpeg) | ![graph](docs/screenshot-2-graph-director-movies.jpeg) | ![refusal](docs/screenshot-3-refusal-no-data.jpeg) |
+
+## Known limitations
+- The data has only movies (TMDB 5000, 1916 to 2017), no TV series and nothing recent.
+- Only the 8 top-billed actors per movie are in the graph.
+- The default ChromaDB embedding model is small. "Dreams and memory" does not surface
+  *Inception*, and the bot then says it has no single matching movie.
+- A last name alone (e.g. "Nolan") is understood only when it clearly belongs to one person.
+- Questions are answered one at a time, with no conversation memory yet.
 
 ## Attribution
 This product uses the TMDB dataset but is not endorsed or certified by TMDB.
