@@ -14,6 +14,10 @@ Planned extras: movie cards, example questions, conversation memory, movie detai
 
 ## Architecture
 
+![CineGraph architecture](docs/architecture.png)
+
+Same flow as text (GitHub draws this one):
+
 ```mermaid
 flowchart TD
     subgraph Offline["Offline ingestion (run once)"]
@@ -118,9 +122,9 @@ a Tarantino movie". The graph gives exact facts. Both systems refuse questions t
 can't answer.
 
 ## Screenshots
-| Recommendation (vector) | Director's movies (graph) | No data, no guessing |
-|---|---|---|
-| ![vector](docs/screenshot-1-vector-recommendation.jpeg) | ![graph](docs/screenshot-2-graph-director-movies.jpeg) | ![refusal](docs/screenshot-3-refusal-no-data.jpeg) |
+| Home | Graph | Multi-hop | Vector | No data |
+|---|---|---|---|---|
+| <img src="docs/app-1-home-examples.jpeg" width="170"> | <img src="docs/app-2-graph-nolan-movies.jpeg" width="170"> | <img src="docs/app-3-multihop-nolan-tarantino.jpeg" width="170"> | <img src="docs/app-4-vector-dreams-memory.jpeg" width="170"> | <img src="docs/app-5-refusal-no-data.jpeg" width="170"> |
 
 ## Known limitations
 - The data has only movies (TMDB 5000, 1916 to 2017), no TV series and nothing recent.
