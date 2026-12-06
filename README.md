@@ -73,7 +73,7 @@ python -m ingestion.build_vectors    # coming in milestone 4
 
 ### Run the API
 ```bash
-uvicorn app.main:app --reload        # coming in milestone 6
+uvicorn app.main:app --host 0.0.0.0 --port 8000   # then open http://localhost:8000/docs
 ```
 
 ### Mobile app
