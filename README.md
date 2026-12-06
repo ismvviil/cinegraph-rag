@@ -77,11 +77,14 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000   # then open http://localhost:8
 ```
 
 ### Mobile app
+Needs Node.js and the **Expo Go** app on your phone. Phone and PC must be on the same Wi-Fi.
 ```bash
 cd mobile
 npm install
-npx expo start                       # scan the QR code with Expo Go (milestone 7)
+npx expo start                       # scan the QR code with Expo Go
 ```
+Start the backend first (see above). The app finds the PC's address from Expo
+automatically; if it can't, set `MANUAL_API_URL` in `mobile/src/config.js`.
 
 ### Tests
 ```bash
