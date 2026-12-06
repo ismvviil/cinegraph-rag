@@ -1,5 +1,5 @@
 """The Graph RAG pipeline: detect entities -> graph facts + vector hits -> LLM."""
-from app.graph_store import GraphStore, get_graph_store
+from app.graph_store import GraphStore, get_graph_store, normalize
 from app.llm import ask_llm
 from app.vector_store import search_movies
 
@@ -70,8 +70,33 @@ def graph_facts(store: GraphStore, entities: list[str]) -> tuple[list[str], list
     return lines, mentioned
 
 
+def pick_sources(store: GraphStore, answer: str, graph_movies: list[str], hits: list[dict]) -> list[dict]:
+    """Sources = movies from the context that the answer actually mentions, in the
+    order they appear. So a refusal ("I don't have that data") has no sources, and
+    extra movies the LLM did not use are not listed."""
+    candidates = []
+    for m in graph_movies:
+        candidates.append({"movie_id": store.movie_id(m), "title": store.info(m)["name"],
+                           "year": store.info(m)["year"], "rating": store.info(m)["rating"],
+                           "genres": store.movie_details(m)["genres"]})
+    for h in hits:
+        candidates.append({"movie_id": h["movie_id"], "title": h["title"], "year": h["year"] or None,
+                           "rating": h["rating"], "genres": h["genres"].split(", ")})
+
+    text = f" {normalize(answer)} "
+    found, seen = [], set()
+    for c in candidates:
+        title = normalize(c["title"])
+        position = text.find(f" {title} ") if title else -1
+        if position >= 0 and c["movie_id"] not in seen:
+            seen.add(c["movie_id"])
+            found.append((position, c))
+    found.sort(key=lambda item: item[0])
+    return [c for _, c in found[:MAX_SOURCES]]
+
+
 def answer_question(question: str) -> dict:
-    """Run the full pipeline. Returns {"answer": str, "sources": [{movie_id, title, year}]}."""
+    """Run the full pipeline. Returns {"answer": str, "sources": [{movie_id, title, year, rating, genres}]}."""
     store = get_graph_store()
     entities = store.detect_entities(question)
     facts, graph_movies = graph_facts(store, entities)
@@ -81,14 +106,7 @@ def answer_question(question: str) -> dict:
     context += "\n\nSIMILAR MOVIES (text search):\n" + "\n".join(f"- {h['document']}" for h in hits)
     answer = ask_llm(SYSTEM_PROMPT, f"CONTEXT:\n{context}\n\nQUESTION: {question}")
 
-    # Sources = movies that were in the context: graph ones first, then vector hits
-    sources, seen = [], set()
-    candidates = [(store.movie_id(m), store.info(m)["name"], store.info(m)["year"]) for m in graph_movies]
-    candidates += [(h["movie_id"], h["title"], h["year"] or None) for h in hits]
-    for movie_id, title, year in candidates:
-        if movie_id not in seen and len(sources) < MAX_SOURCES:
-            seen.add(movie_id)
-            sources.append({"movie_id": movie_id, "title": title, "year": year})
+    sources = pick_sources(store, answer, graph_movies, hits)
     return {"answer": answer, "sources": sources}
 
 
@@ -100,4 +118,4 @@ if __name__ == "__main__":
 
     result = answer_question(" ".join(sys.argv[1:]))
     print(result["answer"])
-    print("\nSources:", ", ".join(f"{s['title']} ({s['year']})" for s in result["sources"]))
+    print("\nSources:", ", ".join(f"{s['title']} ({s['year']}, {s['rating']})" for s in result["sources"]))

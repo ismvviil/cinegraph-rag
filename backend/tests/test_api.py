@@ -13,7 +13,8 @@ def test_health():
 
 def test_chat_returns_answer_and_sources(monkeypatch):
     fake = {"answer": "Nolan directed Inception.",
-            "sources": [{"movie_id": 27205, "title": "Inception", "year": 2010}]}
+            "sources": [{"movie_id": 27205, "title": "Inception", "year": 2010,
+                         "rating": 8.1, "genres": ["Action"]}]}
     monkeypatch.setattr(main, "answer_question", lambda q: fake)
     response = client.post("/chat", json={"question": "Who directed Inception?"})
     assert response.status_code == 200

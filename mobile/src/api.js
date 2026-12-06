@@ -31,3 +31,16 @@ export async function askQuestion(question) {
     clearTimeout(timer);
   }
 }
+
+// Quick check used by the header to show whether the backend is online.
+export async function checkHealth() {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    const response = await fetch(`${API_URL}/health`, { signal: controller.signal });
+    clearTimeout(timer);
+    return response.ok;
+  } catch {
+    return false;
+  }
+}

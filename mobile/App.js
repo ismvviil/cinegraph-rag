@@ -1,52 +1,31 @@
-import { useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  FlatList,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
-import { askQuestion } from "./src/api";
-
-const EXAMPLES = [
-  "Which movies did Christopher Nolan direct?",
-  "Which actors played in both a Nolan and a Tarantino movie?",
-  "Recommend a movie about dreams and memory.",
-  "Sci-fi movies similar to Interstellar with the same actor?",
-];
-
-// The LLM answers in Markdown (**bold**, "- " bullets); plain Text would show the symbols.
-const cleanText = (text) =>
-  text.replace(/\*\*(.+?)\*\*/g, "$1").replace(/^\s*[-*] /gm, "• ").replace(/\*(.+?)\*/g, "$1");
-
-function Bubble({ message }) {
-  const isUser = message.role === "user";
-  return (
-    <View style={[styles.bubble, isUser ? styles.userBubble : styles.botBubble,
-                  message.role === "error" && styles.errorBubble]}>
-      <Text style={isUser ? styles.userText : styles.botText}>{message.text}</Text>
-      {message.sources?.length > 0 && (
-        <Text style={styles.sources}>
-          Sources: {message.sources.map((s) => (s.year ? `${s.title} (${s.year})` : s.title)).join(", ")}
-        </Text>
-      )}
-    </View>
-  );
-}
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { askQuestion, checkHealth } from "./src/api";
+import Bubble from "./src/components/Bubble";
+import EmptyState from "./src/components/EmptyState";
+import TypingIndicator from "./src/components/TypingIndicator";
+import { colors } from "./src/theme";
 
 export default function App() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [online, setOnline] = useState(null); // null = checking
   const listRef = useRef(null);
 
-  async function send(text) {
+  // Show a green / red dot in the header: is the backend reachable?
+  useEffect(() => {
+    const refresh = () => checkHealth().then(setOnline);
+    refresh();
+    const timer = setInterval(refresh, 15000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const send = useCallback(async (text) => {
     const question = text.trim();
     if (!question || loading) return;
     setInput("");
@@ -54,49 +33,65 @@ export default function App() {
     setLoading(true);
     try {
       const { answer, sources } = await askQuestion(question);
-      setMessages((prev) => [...prev, { id: `b${Date.now()}`, role: "bot", text: cleanText(answer), sources }]);
+      setMessages((prev) => [...prev, { id: `b${Date.now()}`, role: "bot", text: answer, sources }]);
+      setOnline(true);
     } catch (error) {
-      setMessages((prev) => [...prev, { id: `e${Date.now()}`, role: "error", text: error.message }]);
+      setMessages((prev) => [...prev, { id: `e${Date.now()}`, role: "error", text: error.message, question }]);
+      checkHealth().then(setOnline);
     } finally {
       setLoading(false);
     }
-  }
+  }, [loading]);
+
+  // Retry = send the same question again (and remove the old error bubble).
+  const retry = (message) => {
+    setMessages((prev) => prev.filter((m) => m.id !== message.id));
+    send(message.question);
+  };
+
+  const statusColor = online === null ? colors.muted : online ? "#34d399" : colors.danger;
+  const statusText = online === null ? "Connecting…" : online ? "Online" : "Offline";
+  const canSend = input.trim().length > 0 && !loading;
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={styles.screen}>
+      <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
         <StatusBar style="light" />
-        <View style={styles.header}>
-          <Text style={styles.title}>🎬 CineGraph</Text>
-          <Text style={styles.subtitle}>Ask me about movies</Text>
-        </View>
+
+        <LinearGradient colors={["#2a0b10", colors.bg]} style={styles.header}>
+          <LinearGradient colors={[colors.accent, colors.accent2]} style={styles.logo}>
+            <Ionicons name="film" size={20} color="#fff" />
+          </LinearGradient>
+          <View style={styles.headerText}>
+            <Text style={styles.title}>CineGraph</Text>
+            <View style={styles.statusRow}>
+              <View style={[styles.statusDot, { backgroundColor: statusColor }]} />
+              <Text style={styles.status}>{statusText}</Text>
+            </View>
+          </View>
+          {messages.length > 0 && (
+            <Pressable onPress={() => setMessages([])} hitSlop={10} style={styles.clear}>
+              <Ionicons name="trash-outline" size={20} color={colors.muted} />
+            </Pressable>
+          )}
+        </LinearGradient>
 
         <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
           {messages.length === 0 ? (
-            <View style={styles.empty}>
-              <Text style={styles.emptyTitle}>Try asking:</Text>
-              {EXAMPLES.map((q) => (
-                <Pressable key={q} style={styles.example} onPress={() => send(q)}>
-                  <Text style={styles.exampleText}>{q}</Text>
-                </Pressable>
-              ))}
-            </View>
+            <EmptyState onPick={send} />
           ) : (
             <FlatList
               ref={listRef}
               data={messages}
               keyExtractor={(m) => m.id}
-              renderItem={({ item }) => <Bubble message={item} />}
+              renderItem={({ item }) => (
+                <Bubble message={item} onRetry={item.role === "error" && !loading ? () => retry(item) : undefined} />
+              )}
               contentContainerStyle={styles.list}
+              ListFooterComponent={loading ? <TypingIndicator /> : null}
               onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
+              keyboardShouldPersistTaps="handled"
             />
-          )}
-
-          {loading && (
-            <View style={styles.loading}>
-              <ActivityIndicator color="#e50914" />
-              <Text style={styles.loadingText}>Searching the movie graph…</Text>
-            </View>
           )}
 
           <View style={styles.inputRow}>
@@ -105,17 +100,16 @@ export default function App() {
               value={input}
               onChangeText={setInput}
               placeholder="Ask a movie question…"
-              placeholderTextColor="#888"
+              placeholderTextColor={colors.muted}
               onSubmitEditing={() => send(input)}
               returnKeyType="send"
               editable={!loading}
+              maxLength={500}
             />
-            <Pressable
-              style={[styles.sendButton, (loading || !input.trim()) && styles.sendDisabled]}
-              onPress={() => send(input)}
-              disabled={loading || !input.trim()}
-            >
-              <Text style={styles.sendText}>Send</Text>
+            <Pressable onPress={() => send(input)} disabled={!canSend} style={!canSend && styles.sendDisabled}>
+              <LinearGradient colors={[colors.accent, colors.accent2]} style={styles.sendButton}>
+                <Ionicons name="arrow-up" size={22} color="#fff" />
+              </LinearGradient>
             </Pressable>
           </View>
         </KeyboardAvoidingView>
@@ -126,27 +120,21 @@ export default function App() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  screen: { flex: 1, backgroundColor: "#14141a" },
-  header: { padding: 16, borderBottomWidth: 1, borderBottomColor: "#26262e" },
-  title: { color: "#fff", fontSize: 22, fontWeight: "700" },
-  subtitle: { color: "#9a9aa5", marginTop: 2 },
-  list: { padding: 12, gap: 10 },
-  bubble: { maxWidth: "85%", padding: 12, borderRadius: 16 },
-  userBubble: { alignSelf: "flex-end", backgroundColor: "#e50914", borderBottomRightRadius: 4 },
-  botBubble: { alignSelf: "flex-start", backgroundColor: "#262630", borderBottomLeftRadius: 4 },
-  errorBubble: { backgroundColor: "#5a1a1f" },
-  userText: { color: "#fff", fontSize: 16 },
-  botText: { color: "#f0f0f5", fontSize: 16, lineHeight: 22 },
-  sources: { color: "#9a9aa5", fontSize: 12, marginTop: 8 },
-  empty: { flex: 1, padding: 16, justifyContent: "center", gap: 10 },
-  emptyTitle: { color: "#9a9aa5", fontSize: 16, marginBottom: 4 },
-  example: { backgroundColor: "#1f1f28", borderRadius: 12, padding: 14, borderWidth: 1, borderColor: "#2e2e3a" },
-  exampleText: { color: "#f0f0f5", fontSize: 15 },
-  loading: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingBottom: 8 },
-  loadingText: { color: "#9a9aa5" },
-  inputRow: { flexDirection: "row", padding: 10, gap: 8, borderTopWidth: 1, borderTopColor: "#26262e" },
-  input: { flex: 1, backgroundColor: "#262630", color: "#fff", borderRadius: 20, paddingHorizontal: 16, paddingVertical: 10, fontSize: 16 },
-  sendButton: { backgroundColor: "#e50914", borderRadius: 20, paddingHorizontal: 18, justifyContent: "center" },
-  sendDisabled: { opacity: 0.4 },
-  sendText: { color: "#fff", fontWeight: "600" },
+  screen: { flex: 1, backgroundColor: colors.bg },
+  header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12,
+            borderBottomWidth: 1, borderBottomColor: colors.border },
+  logo: { width: 38, height: 38, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+  headerText: { flex: 1 },
+  title: { color: colors.text, fontSize: 20, fontWeight: "800", letterSpacing: 0.3 },
+  statusRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 },
+  statusDot: { width: 8, height: 8, borderRadius: 4 },
+  status: { color: colors.muted, fontSize: 12 },
+  clear: { padding: 6 },
+  list: { paddingVertical: 14, gap: 12 },
+  inputRow: { flexDirection: "row", alignItems: "center", gap: 10, padding: 10,
+              borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg },
+  input: { flex: 1, backgroundColor: colors.surface, color: colors.text, borderRadius: 22,
+           paddingHorizontal: 16, paddingVertical: 11, fontSize: 16, borderWidth: 1, borderColor: colors.border },
+  sendButton: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  sendDisabled: { opacity: 0.35 },
 });

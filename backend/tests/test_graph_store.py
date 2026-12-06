@@ -53,3 +53,20 @@ def test_graph_facts_lists_directed_movies():
     lines, movies = graph_facts(s, ["person:Christopher Nolan"])
     assert "Dream Heist" in lines[0] and "Space Trip" in lines[0]
     assert set(movies) == {"movie:1", "movie:2"}
+
+
+def test_sources_only_include_movies_named_in_the_answer():
+    from app.rag import pick_sources
+    s = make_store()
+    graph_movies = ["movie:1", "movie:2"]
+    hits = [{"movie_id": 4, "title": "Dreams", "year": 2004, "rating": 7.0, "genres": "Drama"}]
+    answer = "Nolan directed Space Trip (2002) and Dream Heist."
+    titles = [x["title"] for x in pick_sources(s, answer, graph_movies, hits)]
+    assert titles == ["Space Trip", "Dream Heist"]  # order of appearance; "Dreams" not named
+
+
+def test_refusal_has_no_sources():
+    from app.rag import pick_sources
+    s = make_store()
+    hits = [{"movie_id": 4, "title": "Dreams", "year": 2004, "rating": 7.0, "genres": "Drama"}]
+    assert pick_sources(s, "I don't have that information in my movie data.", [], hits) == []
