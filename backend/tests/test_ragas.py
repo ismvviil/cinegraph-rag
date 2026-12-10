@@ -35,10 +35,10 @@ def test_report_compares_both_systems():
                    context_recall=0.0),
             sample(system="graph", faithfulness=1.0, answer_relevancy=0.9, context_precision=0.7,
                    context_recall=1.0),
-            sample(category="Refusal", system="graph", faithfulness=None, answer_relevancy=0.6)]
+            sample(category="Refusal", system="graph", faithfulness=0.0, answer_relevancy=0.0)]
     report = make_report(rows)
-    assert "| Faithfulness | 0.50 | 1.00 |" in report
-    assert "| Refusal | n/a | n/a |" in report  # no vector refusal row, and no context score for refusals
+    assert "| Faithfulness | 0.50 | 1.00 |" in report  # the refusal's 0.0 is not in the overall score
+    assert "| Refusal | n/a | 0.00 |" in report  # refusals still appear in the tables by category
 
 
 def test_every_question_has_a_reference_answer():

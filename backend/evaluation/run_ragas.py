@@ -43,7 +43,6 @@ from evaluation.questions import QUESTIONS
 DATA = BACKEND_DIR.parent / "data"
 DOCS = BACKEND_DIR.parent / "docs"
 ANSWERS_FILE = DATA / "ragas_answers.json"
-CACHE_DIR = DATA / "ragas_cache"
 
 # Both providers offer an OpenAI-compatible endpoint, so the same client code works for each.
 JUDGES = {
@@ -54,6 +53,9 @@ JUDGES = {
 }
 JUDGE = JUDGES[os.getenv("RAGAS_JUDGE", "gemini")]
 JUDGE_MODEL = os.getenv("RAGAS_JUDGE_MODEL", JUDGE["model"])
+# One cache folder per judge model: RAGAS's cache key does not include the model name,
+# so a shared folder could reuse another judge's verdicts.
+CACHE_DIR = DATA / "ragas_cache" / JUDGE_MODEL.replace("/", "_")
 
 METRICS = ["faithfulness", "answer_relevancy", "context_precision", "context_recall"]
 # A refusal question has nothing to retrieve, so the context metrics make no sense for it.
@@ -240,10 +242,19 @@ def make_report(rows: list[dict]) -> str:
              "| Answer relevancy | The answer addresses the question |",
              "| Context precision | The useful contexts are ranked at the top of what was retrieved |",
              "| Context recall | The retrieved context contains everything in the reference answer |", "",
-             "## Overall", "", "| Metric | " + " | ".join(SYSTEMS.values()) + " |",
+             "## Overall (refusal questions excluded)", "",
+             "RAGAS gives 0 by design to an answer like \"I don't have that information\": answer "
+             "relevancy flags it as evasive and faithfulness finds no supported claim. So it cannot reward "
+             "a correct refusal, and refusal questions are left out of these averages (they still appear "
+             "in the tables by category). The simpler evaluation (`evaluation.md`) checks refusals: "
+             "both systems refuse correctly.", "", "| Metric | " + " | ".join(SYSTEMS.values()) + " |",
              "|---|" + "---|" * len(SYSTEMS)]
+    # Refusals are left out of the overall scores: RAGAS gives 0 by design to an answer like
+    # "I don't have that information" (answer relevancy flags it as evasive, faithfulness
+    # finds no supported claim), so it cannot reward a correct refusal. run_eval.py checks them.
+    answered = [r for r in rows if r["category"] != "Refusal"]
     for metric in METRICS:
-        cells = [fmt(average([r.get(metric) for r in rows if r["system"] == s])) for s in SYSTEMS]
+        cells = [fmt(average([r.get(metric) for r in answered if r["system"] == s])) for s in SYSTEMS]
         lines.append(f"| {metric.replace('_', ' ').capitalize()} | " + " | ".join(cells) + " |")
 
     categories = list(dict.fromkeys(r["category"] for r in rows))
