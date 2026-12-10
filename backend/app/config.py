@@ -9,3 +9,6 @@ load_dotenv(BACKEND_DIR / ".env")
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+
+# Only used by the RAGAS evaluation (Gemini is the judge that scores the answers).
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
