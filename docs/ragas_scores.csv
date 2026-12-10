@@ -1,0 +1,21 @@
+system,category,question,faithfulness,answer_relevancy,context_precision,context_recall
+vector,Graph,Which movies did Christopher Nolan direct?,1.00,0.92,0.00,0.00
+graph,Graph,Which movies did Christopher Nolan direct?,1.00,1.00,1.00,1.00
+vector,Graph,Which movies did Brad Pitt and Edward Norton both appear in?,1.00,0.00,0.00,0.00
+graph,Graph,Which movies did Brad Pitt and Edward Norton both appear in?,1.00,0.39,0.44,1.00
+vector,Multi-hop,Which actors played in both a Nolan and a Tarantino movie?,1.00,0.70,0.10,0.00
+graph,Multi-hop,Which actors played in both a Nolan and a Tarantino movie?,0.83,0.83,0.25,1.00
+vector,Multi-hop,Which actors appeared in both a Christopher Nolan and a Martin Scorsese movie?,1.00,0.94,0.00,0.00
+graph,Multi-hop,Which actors appeared in both a Christopher Nolan and a Martin Scorsese movie?,1.00,0.99,0.24,1.00
+vector,Vector,Recommend a movie about a robot who falls in love.,1.00,0.32,0.12,0.00
+graph,Vector,Recommend a movie about a robot who falls in love.,1.00,0.43,0.00,0.00
+vector,Vector,Movies about surviving alone in space,1.00,0.46,1.00,0.50
+graph,Vector,Movies about surviving alone in space,1.00,0.46,1.00,0.50
+vector,Hybrid,Sci-fi movies with Matt Damon,1.00,0.91,0.00,0.00
+graph,Hybrid,Sci-fi movies with Matt Damon,0.25,0.84,1.00,1.00
+vector,Hybrid,Sci-fi movies similar to Interstellar with the same actor?,0.00,0.00,0.00,0.00
+graph,Hybrid,Sci-fi movies similar to Interstellar with the same actor?,1.00,0.76,0.81,1.00
+vector,Refusal,Tell me about the TV series Prison Break.,0.00,0.00,n/a,n/a
+graph,Refusal,Tell me about the TV series Prison Break.,0.00,0.00,n/a,n/a
+vector,Refusal,What is the plot of Avatar 5?,0.00,0.00,n/a,n/a
+graph,Refusal,What is the plot of Avatar 5?,0.00,0.00,n/a,n/a

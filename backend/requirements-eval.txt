@@ -1,0 +1,5 @@
+# Extra packages for the RAGAS evaluation only (python -m evaluation.run_ragas).
+# Kept apart from requirements.txt: RAGAS pulls in LangChain, which the app itself does not use.
+-r requirements.txt
+ragas>=0.4,<0.5
+openai
