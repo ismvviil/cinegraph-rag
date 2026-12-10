@@ -11,6 +11,8 @@ A mobile chatbot that answers movie questions using **Graph RAG**: a knowledge g
 - Answers grounded only in retrieved data. If the data doesn't contain the answer, the bot says so.
 - Each answer comes with the list of source movies used
 - Handles graph questions, semantic questions, and hybrid ones
+- Evaluated two ways against a vector-only baseline: keyword scoring on 21 questions, and
+  RAGAS (faithfulness, answer relevancy, context precision, context recall)
 
 Planned extras: movie cards, example questions, conversation memory, movie detail screen, graph visualization, posters.
 
@@ -122,6 +124,54 @@ How to read this: vector search finds *similar text*, so it misses complete list
 (only half of Nolan's movies) and cannot follow links such as "actor in a Nolan movie AND
 a Tarantino movie". The graph gives exact facts. Both systems refuse questions the data
 can't answer.
+
+## RAGAS evaluation
+We also score both systems with [RAGAS](https://docs.ragas.io), the standard RAG evaluation
+framework, on its 4 core metrics (0 to 1, higher is better). Full tables:
+[docs/ragas_evaluation.md](docs/ragas_evaluation.md), per question: [docs/ragas_scores.csv](docs/ragas_scores.csv).
+
+| Metric | What it checks | Vector-only | Graph RAG |
+|---|---|---|---|
+| Faithfulness | Every claim in the answer is supported by the retrieved context (no hallucination) | 0.88 | 0.89 |
+| Answer relevancy | The answer addresses the question | 0.53 | **0.71** |
+| Context precision | The useful contexts are ranked at the top of what was retrieved | 0.15 | **0.59** |
+| Context recall | The retrieved context contains everything needed for the correct answer | 0.06 | **0.81** |
+
+Setup: 10 questions (2 per category), each answered by both systems. RAGAS compares every
+answer and its retrieved context with a hand-written reference answer
+(`backend/evaluation/questions.py`). The judge LLM is Google Gemini (`gemini-2.5-flash`),
+a different model from the chatbot's, so the bot does not grade itself. Embeddings are the
+same local MiniLM model as ChromaDB.
+
+How to read this:
+- **Context recall is the big difference (0.06 vs 0.81).** For graph, multi-hop and hybrid
+  questions, vector search almost never retrieves the facts needed (e.g. *all* of Nolan's
+  movies, or an actor linked to two directors). The knowledge graph does.
+- **Context precision** is higher for Graph RAG because the exact graph facts come first in
+  the context.
+- **Faithfulness is high for both**: the prompt tells the LLM to use only the context, so
+  neither system invents much. The difference is that Graph RAG *has* the right context.
+- On pure theme questions (Vector category) both systems use the same ChromaDB search and
+  score about the same, as expected.
+
+Choices and limits:
+- **Sample of 10 questions** instead of 21: RAGAS makes many judge calls (about 16,000
+  tokens per answer) and free API tiers limit them per day. The keyword evaluation above
+  still covers all 21 questions.
+- **Refusal questions are left out of the overall scores**: RAGAS gives 0 by design to an
+  answer like "I don't have that information" (answer relevancy treats it as evasive), so
+  it cannot reward a correct refusal. The keyword evaluation checks refusals (both 100%).
+- With only 2 questions per category, a single answer moves a category score a lot.
+  The judge is an LLM too, so scores can change slightly between runs.
+
+Run it yourself (needs a free Gemini key in `backend/.env` as `GEMINI_API_KEY`):
+```bash
+cd backend
+pip install -r requirements-eval.txt   # RAGAS (kept apart: it pulls in LangChain)
+python -m evaluation.run_ragas         # --all for 21 questions, --fresh to re-ask the chatbot
+```
+The chatbot's answers and every judge call are cached in `data/`, so a re-run after a
+rate-limit error continues where it stopped.
 
 ## Screenshots
 | Home | Graph | Multi-hop | Vector | No data |
