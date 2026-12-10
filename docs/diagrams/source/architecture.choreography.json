@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "kind": "story-choreography",
+  "title": "How CineGraph answers a movie question",
+  "caption": "The data is prepared once offline; then every question goes through the Graph RAG pipeline.",
+  "loop": true,
+  "views": [
+    {
+      "id": "main",
+      "type": "architecture",
+      "input": "architecture.json"
+    }
+  ],
+  "steps": [
+    {
+      "view": "main",
+      "duration": 3,
+      "title": "Read the TMDB data",
+      "body": "The TMDB CSVs feed the ingestion scripts.",
+      "trace": {
+        "edges": [
+          "read-csv"
+        ],
+        "action": "trace",
+        "travel": 0.8
+      }
+    },
+    {
+      "view": "main",
+      "duration": 3,
+      "title": "Knowledge graph",
+      "body": "The graph is saved as a pickle file.",
+      "trace": {
+        "edges": [
+          "save-graph"
+        ],
+        "action": "trace",
+        "travel": 0.8
+      }
+    },
+    {
+      "view": "main",
+      "duration": 3,
+      "title": "Vector database",
+      "body": "ChromaDB stores one document per movie.",
+      "trace": {
+        "edges": [
+          "add-docs"
+        ],
+        "action": "trace",
+        "travel": 0.8
+      }
+    },
+    {
+      "view": "main",
+      "duration": 3,
+      "title": "The user asks",
+      "body": "A question starts in the mobile app.",
+      "trace": {
+        "edges": [
+          "ask"
+        ],
+        "action": "trace",
+        "travel": 0.8
+      }
+    },
+    {
+      "view": "main",
+      "duration": 3,
+      "title": "FastAPI receives it",
+      "body": "The app sends POST /chat to the backend.",
+      "trace": {
+        "edges": [
+          "post-chat"
+        ],
+        "action": "trace",
+        "travel": 0.8
+      }
+    },
+    {
+      "view": "main",
+      "duration": 3,
+      "title": "Graph RAG pipeline",
+      "body": "FastAPI hands the question to the pipeline.",
+      "trace": {
+        "edges": [
+          "run-pipeline"
+        ],
+        "action": "trace",
+        "travel": 0.8
+      }
+    },
+    {
+      "view": "main",
+      "duration": 3,
+      "title": "Exact facts from the graph",
+      "body": "The graph returns exact facts.",
+      "trace": {
+        "edges": [
+          "graph-facts"
+        ],
+        "action": "trace",
+        "travel": 0.8
+      }
+    },
+    {
+      "view": "main",
+      "duration": 3,
+      "title": "Similar movies from ChromaDB",
+      "body": "ChromaDB returns similar plots.",
+      "trace": {
+        "edges": [
+          "similar-plots"
+        ],
+        "action": "trace",
+        "travel": 0.8
+      }
+    },
+    {
+      "view": "main",
+      "duration": 3,
+      "title": "The LLM writes the answer",
+      "body": "Groq turns the context into an answer.",
+      "trace": {
+        "edges": [
+          "prompt"
+        ],
+        "action": "trace",
+        "travel": 0.8
+      }
+    },
+    {
+      "view": "main",
+      "duration": 3,
+      "title": "Answer with sources",
+      "body": "The answer and its sources reach the app.",
+      "trace": {
+        "edges": [
+          "reply"
+        ],
+        "action": "trace",
+        "travel": 0.8
+      }
+    }
+  ]
+}

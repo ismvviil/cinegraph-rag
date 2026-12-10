@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "kind": "story-choreography",
+  "title": "How we evaluate CineGraph with RAGAS",
+  "caption": "The same questions go to two systems, and RAGAS scores both against hand-written reference answers.",
+  "loop": true,
+  "views": [
+    {
+      "id": "main",
+      "type": "dataflow",
+      "input": "ragas-evaluation.json"
+    }
+  ],
+  "steps": [
+    {
+      "view": "main",
+      "duration": 3,
+      "title": "Baseline: vector-only RAG",
+      "body": "Each question goes to the baseline...",
+      "trace": {
+        "edges": [
+          "ask-vector"
+        ],
+        "action": "trace",
+        "travel": 0.8
+      }
+    },
+    {
+      "view": "main",
+      "duration": 3,
+      "title": "Our app: Graph RAG",
+      "body": "...and to our Graph RAG app.",
+      "trace": {
+        "edges": [
+          "ask-graph"
+        ],
+        "action": "trace",
+        "travel": 0.8
+      }
+    },
+    {
+      "view": "main",
+      "duration": 3,
+      "title": "Answer and contexts",
+      "body": "Both systems' answers and contexts are saved.",
+      "trace": {
+        "edges": [
+          "vector-out",
+          "graph-out"
+        ],
+        "action": "parallel",
+        "travel": 0.8
+      }
+    },
+    {
+      "view": "main",
+      "duration": 3,
+      "title": "Reference answer",
+      "body": "The reference answer completes each sample.",
+      "trace": {
+        "edges": [
+          "reference"
+        ],
+        "action": "trace",
+        "travel": 0.8
+      }
+    },
+    {
+      "view": "main",
+      "duration": 3,
+      "title": "4 metrics",
+      "body": "20 samples go to RAGAS.",
+      "trace": {
+        "edges": [
+          "to-ragas"
+        ],
+        "action": "trace",
+        "travel": 0.8
+      }
+    },
+    {
+      "view": "main",
+      "duration": 3,
+      "title": "Independent judge",
+      "body": "Gemini judges each claim and context.",
+      "trace": {
+        "edges": [
+          "verdicts"
+        ],
+        "action": "trace",
+        "travel": 0.8
+      }
+    },
+    {
+      "view": "main",
+      "duration": 3,
+      "title": "Embeddings",
+      "body": "Local embeddings support answer relevancy.",
+      "trace": {
+        "edges": [
+          "vectors"
+        ],
+        "action": "trace",
+        "travel": 0.8
+      }
+    },
+    {
+      "view": "main",
+      "duration": 3,
+      "title": "The report",
+      "body": "Scores are written to the RAGAS report.",
+      "trace": {
+        "edges": [
+          "scores"
+        ],
+        "action": "trace",
+        "travel": 0.8
+      }
+    }
+  ]
+}
