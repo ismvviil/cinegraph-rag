@@ -14,46 +14,22 @@
   "steps": [
     {
       "view": "main",
-      "duration": 3,
-      "title": "Read the TMDB data",
-      "body": "The TMDB CSVs feed the ingestion scripts.",
+      "title": "Offline: build the knowledge base",
+      "body": "TMDB CSVs feed the graph pickle and ChromaDB.",
       "trace": {
         "edges": [
-          "read-csv"
-        ],
-        "action": "trace",
-        "travel": 0.8
-      }
-    },
-    {
-      "view": "main",
-      "duration": 3,
-      "title": "Knowledge graph",
-      "body": "The graph is saved as a pickle file.",
-      "trace": {
-        "edges": [
-          "save-graph"
-        ],
-        "action": "trace",
-        "travel": 0.8
-      }
-    },
-    {
-      "view": "main",
-      "duration": 3,
-      "title": "Vector database",
-      "body": "ChromaDB stores one document per movie.",
-      "trace": {
-        "edges": [
+          "read-csv",
+          "save-graph",
           "add-docs"
         ],
-        "action": "trace",
-        "travel": 0.8
-      }
+        "action": "parallel",
+        "travel": 0.5
+      },
+      "duration": 2.5
     },
     {
       "view": "main",
-      "duration": 3,
+      "duration": 2.5,
       "title": "The user asks",
       "body": "A question starts in the mobile app.",
       "trace": {
@@ -61,12 +37,12 @@
           "ask"
         ],
         "action": "trace",
-        "travel": 0.8
+        "travel": 0.5
       }
     },
     {
       "view": "main",
-      "duration": 3,
+      "duration": 2.5,
       "title": "FastAPI receives it",
       "body": "The app sends POST /chat to the backend.",
       "trace": {
@@ -74,12 +50,12 @@
           "post-chat"
         ],
         "action": "trace",
-        "travel": 0.8
+        "travel": 0.5
       }
     },
     {
       "view": "main",
-      "duration": 3,
+      "duration": 2.5,
       "title": "Graph RAG pipeline",
       "body": "FastAPI hands the question to the pipeline.",
       "trace": {
@@ -87,12 +63,12 @@
           "run-pipeline"
         ],
         "action": "trace",
-        "travel": 0.8
+        "travel": 0.5
       }
     },
     {
       "view": "main",
-      "duration": 3,
+      "duration": 2.5,
       "title": "Exact facts from the graph",
       "body": "The graph returns exact facts.",
       "trace": {
@@ -100,12 +76,12 @@
           "graph-facts"
         ],
         "action": "trace",
-        "travel": 0.8
+        "travel": 0.5
       }
     },
     {
       "view": "main",
-      "duration": 3,
+      "duration": 2.5,
       "title": "Similar movies from ChromaDB",
       "body": "ChromaDB returns similar plots.",
       "trace": {
@@ -113,12 +89,12 @@
           "similar-plots"
         ],
         "action": "trace",
-        "travel": 0.8
+        "travel": 0.5
       }
     },
     {
       "view": "main",
-      "duration": 3,
+      "duration": 2.5,
       "title": "The LLM writes the answer",
       "body": "Groq turns the context into an answer.",
       "trace": {
@@ -126,12 +102,12 @@
           "prompt"
         ],
         "action": "trace",
-        "travel": 0.8
+        "travel": 0.5
       }
     },
     {
       "view": "main",
-      "duration": 3,
+      "duration": 2.5,
       "title": "Answer with sources",
       "body": "The answer and its sources reach the app.",
       "trace": {
@@ -139,7 +115,7 @@
           "reply"
         ],
         "action": "trace",
-        "travel": 0.8
+        "travel": 0.5
       }
     }
   ]
