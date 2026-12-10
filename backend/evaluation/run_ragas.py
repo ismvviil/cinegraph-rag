@@ -2,12 +2,12 @@
 
 Run from backend/ (after `pip install -r requirements-eval.txt`):
     python -m evaluation.run_ragas            # score the 10-question sample (2 per category)
-    python -m evaluation.run_ragas --all      # score all 21 questions (needs ~3x the Groq quota)
+    python -m evaluation.run_ragas --all      # score all 21 questions (about 2x the judge calls)
     python -m evaluation.run_ragas --fresh    # ask the chatbot again instead of reusing saved answers
 
-Why a sample: RAGAS makes many judge calls (about 16,000 tokens per answer) and Groq's
-free tier allows 200,000 tokens per day per model. 10 questions x 2 systems fits in about
-a day; all 21 questions would take 3 to 4 days. The simpler evaluation (run_eval.py) still
+Why a sample: RAGAS makes many judge calls (about 16,000 tokens per answer), and free API
+tiers limit how many we can make per day. 2 questions per category keeps every kind of
+question while staying inside the free quota. The simpler evaluation (run_eval.py) still
 covers all 21 questions.
 
 The 4 metrics (each from 0 to 1, higher is better):
@@ -16,8 +16,10 @@ The 4 metrics (each from 0 to 1, higher is better):
 - context_precision  : are the useful contexts ranked first in what we retrieved?
 - context_recall     : does the retrieved context contain everything in the reference answer?
 
-RAGAS uses an LLM as a "judge" (Groq, a smaller model than the chatbot's, so the bot
-does not fully grade itself) and an embedding model (the same local MiniLM model as ChromaDB).
+RAGAS uses an LLM as a "judge" and an embedding model (the same local MiniLM model as ChromaDB).
+The judge is Google Gemini: a different company's model than the chatbot (gpt-oss on Groq),
+so the bot does not grade itself, and its free quota is separate from Groq's.
+Set RAGAS_JUDGE=groq in backend/.env to use Groq gpt-oss-20b instead.
 
 Quota-friendly: the chatbot answers are saved to data/ragas_answers.json and every judge
 call is cached in data/ragas_cache/, so re-running after a rate-limit error continues
@@ -35,7 +37,7 @@ import re
 import sys
 from pathlib import Path
 
-from app.config import BACKEND_DIR, GROQ_API_KEY
+from app.config import BACKEND_DIR, GEMINI_API_KEY, GROQ_API_KEY
 from evaluation.questions import QUESTIONS
 
 DATA = BACKEND_DIR.parent / "data"
@@ -43,15 +45,22 @@ DOCS = BACKEND_DIR.parent / "docs"
 ANSWERS_FILE = DATA / "ragas_answers.json"
 CACHE_DIR = DATA / "ragas_cache"
 
-JUDGE_MODEL = os.getenv("RAGAS_JUDGE_MODEL", "openai/gpt-oss-20b")
-GROQ_BASE_URL = "https://api.groq.com/openai/v1"
+# Both providers offer an OpenAI-compatible endpoint, so the same client code works for each.
+JUDGES = {
+    "gemini": dict(name="Google Gemini", base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+                   key=GEMINI_API_KEY, key_name="GEMINI_API_KEY", model="gemini-2.5-flash"),
+    "groq": dict(name="Groq", base_url="https://api.groq.com/openai/v1",
+                 key=GROQ_API_KEY, key_name="GROQ_API_KEY", model="openai/gpt-oss-20b"),
+}
+JUDGE = JUDGES[os.getenv("RAGAS_JUDGE", "gemini")]
+JUDGE_MODEL = os.getenv("RAGAS_JUDGE_MODEL", JUDGE["model"])
 
 METRICS = ["faithfulness", "answer_relevancy", "context_precision", "context_recall"]
 # A refusal question has nothing to retrieve, so the context metrics make no sense for it.
 CONTEXT_METRICS = {"context_precision", "context_recall"}
 SYSTEMS = {"vector": "Vector-only RAG", "graph": "Graph RAG"}
 RETRIES = 6       # attempts per metric when the judge call fails
-RETRY_WAIT = 60   # seconds, when Groq does not say how long to wait
+RETRY_WAIT = 60   # seconds, when the API does not say how long to wait
 
 # 2 questions per category, so every kind of question is still covered.
 RAGAS_SAMPLE = [
@@ -138,10 +147,10 @@ def build_metrics() -> dict:
     from ragas.metrics.collections import (AnswerRelevancy, ContextPrecisionWithReference,
                                            ContextRecall, Faithfulness)
 
-    if not GROQ_API_KEY:
-        sys.exit("GROQ_API_KEY is missing. Add it to backend/.env")
-    # max_retries: the OpenAI client waits and retries by itself when Groq says "rate limit".
-    client = AsyncOpenAI(api_key=GROQ_API_KEY, base_url=GROQ_BASE_URL, max_retries=8, timeout=120)
+    if not JUDGE["key"]:
+        sys.exit(f"{JUDGE['key_name']} is missing. Add it to backend/.env")
+    # max_retries: the OpenAI client waits and retries by itself on a short rate limit.
+    client = AsyncOpenAI(api_key=JUDGE["key"], base_url=JUDGE["base_url"], max_retries=8, timeout=120)
     judge = llm_factory(JUDGE_MODEL, client=client, cache=DiskCacheBackend(str(CACHE_DIR)),
                         temperature=0)
     return {
@@ -171,7 +180,7 @@ async def score_sample(metrics: dict, sample: dict) -> dict:
                 result = await metrics[name].ascore(**inputs[name])
                 scores[name] = float(result.value)
                 break
-            except Exception as exc:  # usually a Groq rate limit: wait as long as Groq asks, then retry
+            except Exception as exc:  # usually a rate limit: wait as long as the API asks, then retry
                 wait = retry_wait(str(exc))
                 print(f"   {name} failed (attempt {attempt}/{RETRIES}), waiting {wait:.0f} s: "
                       f"{type(exc).__name__}: {str(exc)[:120]}")
@@ -181,12 +190,13 @@ async def score_sample(metrics: dict, sample: dict) -> dict:
 
 
 def retry_wait(error: str) -> float:
-    """Seconds to wait before retrying. Groq's rate-limit message says it,
-    e.g. "Please try again in 13m44.688s"; otherwise wait RETRY_WAIT."""
-    match = re.search(r"try again in (?:(\d+)m)?([\d.]+)s", error)
-    if not match:
-        return RETRY_WAIT
-    return int(match.group(1) or 0) * 60 + float(match.group(2)) + 5  # +5 s safety margin
+    """Seconds to wait before retrying. Rate-limit messages say it: Groq writes
+    "Please try again in 13m44.688s", Gemini "retryDelay": "37s". Otherwise wait RETRY_WAIT."""
+    match = re.search(r"(?:try again|retry) in (?:(\d+)m)?([\d.]+)s", error)
+    if match:
+        return int(match.group(1) or 0) * 60 + float(match.group(2)) + 5  # +5 s safety margin
+    match = re.search(r"retryDelay\W+(\d+)s", error)
+    return float(match.group(1)) + 5 if match else RETRY_WAIT
 
 
 async def score_all(samples: list[dict]) -> list[dict]:
@@ -216,11 +226,11 @@ def make_report(rows: list[dict]) -> str:
     """Markdown report: overall table, then one table per metric by category."""
     questions = len({r["user_input"] for r in rows})
     sample_note = (f" This is a sample of {questions} of the {len(QUESTIONS)} evaluation questions "
-                   "(2 per category), because RAGAS needs many judge calls and Groq's free tier "
-                   "allows 200,000 tokens per day." if questions < len(QUESTIONS) else "")
+                   "(2 per category), because RAGAS needs many judge calls and the free API tiers "
+                   "limit them per day." if questions < len(QUESTIONS) else "")
     lines = ["# RAGAS evaluation: vector-only RAG vs Graph RAG", "",
              f"{questions} questions, each answered by both systems "
-             f"(same chatbot LLM, same prompt rules). Judge LLM: `{JUDGE_MODEL}` on Groq. "
+             f"(same chatbot LLM, same prompt rules). Judge LLM: `{JUDGE_MODEL}` ({JUDGE['name']}). "
              "Embeddings: all-MiniLM-L6-v2 (same as ChromaDB)." + sample_note, "",
              "Scores go from 0 to 1 (higher is better). *n/a*: metric not applicable "
              "(context metrics are skipped for refusal questions, which have nothing to retrieve) "

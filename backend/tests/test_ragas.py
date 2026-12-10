@@ -64,4 +64,6 @@ def test_retry_wait_reads_groq_message():
     from evaluation.run_ragas import RETRY_WAIT, retry_wait
     assert retry_wait("Please try again in 13m44.688s. Need more tokens?") == 13 * 60 + 44.688 + 5
     assert retry_wait("Please try again in 2.5s") == 7.5
+    assert retry_wait('"retryDelay": "37s"') == 42  # Gemini format
+    assert retry_wait("Please retry in 12.5s.") == 17.5
     assert retry_wait("Connection reset") == RETRY_WAIT
