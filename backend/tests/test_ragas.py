@@ -43,3 +43,25 @@ def test_report_compares_both_systems():
 
 def test_every_question_has_a_reference_answer():
     assert all(q.get("reference") for q in QUESTIONS)
+
+
+def test_sample_has_two_questions_per_category():
+    from collections import Counter
+    from evaluation.run_ragas import RAGAS_SAMPLE
+    by_text = {q["question"]: q["category"] for q in QUESTIONS}
+    assert all(text in by_text for text in RAGAS_SAMPLE)  # no typo in a question
+    assert set(Counter(by_text[t] for t in RAGAS_SAMPLE).values()) == {2}
+
+
+def test_select_samples_keeps_sample_unless_all():
+    from evaluation.run_ragas import RAGAS_SAMPLE, select_samples
+    rows = [dict(user_input=RAGAS_SAMPLE[0]), dict(user_input="Who directed Titanic?")]
+    assert select_samples(rows, use_all=False) == rows[:1]
+    assert select_samples(rows, use_all=True) == rows
+
+
+def test_retry_wait_reads_groq_message():
+    from evaluation.run_ragas import RETRY_WAIT, retry_wait
+    assert retry_wait("Please try again in 13m44.688s. Need more tokens?") == 13 * 60 + 44.688 + 5
+    assert retry_wait("Please try again in 2.5s") == 7.5
+    assert retry_wait("Connection reset") == RETRY_WAIT
