@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "RAGAS evaluation pipeline",
+    "locale": "en",
+    "output": ".archify/dataflow-ragas-evaluation-20261210-181500/ragas-evaluation.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/ismvviil/cinegraph-rag.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "608651674a0a943f42b224f4a82cb799569591c5"
+    }
+  },
+  "stages": [
+    { "label": "Questions" },
+    { "label": "Answer" },
+    { "label": "Samples" },
+    { "label": "Score" },
+    { "label": "Report" }
+  ],
+  "nodes": [
+    { "id": "questions", "type": "database", "label": "Test questions", "sublabel": "questions.py", "tag": "10 of 21",
+      "stage": 0, "row": 1,
+      "explanation": "Each question has a category and a hand-written reference answer. RAGAS uses a sample of 2 questions per category.",
+      "sources": [
+        { "path": "backend/evaluation/questions.py", "line": 12, "end_line": 21, "label": "questions + references" },
+        { "path": "backend/evaluation/run_ragas.py", "line": 68, "end_line": 79, "label": "2-per-category sample" }
+      ] },
+    { "id": "vector-rag", "type": "backend", "label": "Vector-only RAG", "sublabel": "top 10 from ChromaDB", "tag": "baseline",
+      "stage": 1, "row": 0,
+      "sources": [ { "path": "backend/app/rag.py", "line": 122, "end_line": 127, "label": "use_graph=False" } ] },
+    { "id": "graph-rag", "type": "backend", "label": "Graph RAG", "sublabel": "graph facts + top 5", "tag": "our app",
+      "stage": 1, "row": 2,
+      "sources": [ { "path": "backend/app/rag.py", "line": 115, "end_line": 121, "label": "use_graph=True" } ] },
+    { "id": "samples", "type": "database", "label": "RAGAS samples", "sublabel": "ragas_answers.json",
+      "stage": 2, "row": 1,
+      "explanation": "One sample per question and system: question, answer, retrieved contexts and reference answer.",
+      "sources": [
+        { "path": "backend/evaluation/run_ragas.py", "line": 84, "end_line": 99, "label": "collect_answers" },
+        { "path": "backend/evaluation/run_ragas.py", "line": 107, "end_line": 111, "label": "make_sample" }
+      ] },
+    { "id": "judge", "type": "cloud", "label": "Gemini judge", "sublabel": "gemini-2.5-flash",
+      "stage": 3, "row": 0,
+      "sources": [ { "path": "backend/evaluation/run_ragas.py", "line": 48, "end_line": 55, "label": "judge config" } ] },
+    { "id": "ragas", "type": "backend", "label": "RAGAS metrics", "sublabel": "4 scores per sample",
+      "stage": 3, "row": 1,
+      "explanation": "Faithfulness, answer relevancy, context precision and context recall. Context metrics are skipped for refusal questions.",
+      "sources": [ { "path": "backend/evaluation/run_ragas.py", "line": 144, "end_line": 163, "label": "build_metrics" } ] },
+    { "id": "embeddings", "type": "backend", "label": "MiniLM embeddings", "sublabel": "local, as ChromaDB",
+      "stage": 3, "row": 2,
+      "sources": [ { "path": "backend/evaluation/run_ragas.py", "line": 123, "end_line": 141, "label": "make_embeddings" } ] },
+    { "id": "report", "type": "database", "label": "RAGAS report", "sublabel": "ragas_evaluation.md + csv",
+      "stage": 4, "row": 1,
+      "sources": [ { "path": "backend/evaluation/run_ragas.py", "line": 288, "end_line": 291, "label": "write report" } ] }
+  ],
+  "flows": [
+    { "id": "ask-vector", "from": "questions", "to": "vector-rag", "label": "question" },
+    { "id": "ask-graph", "from": "questions", "to": "graph-rag", "label": "question", "variant": "emphasis" },
+    { "id": "reference", "from": "questions", "to": "samples", "label": "reference" },
+    { "id": "vector-out", "from": "vector-rag", "to": "samples", "label": "answer+contexts" },
+    { "id": "graph-out", "from": "graph-rag", "to": "samples", "label": "answer+contexts", "variant": "emphasis" },
+    { "id": "to-ragas", "from": "samples", "to": "ragas", "label": "20 samples", "variant": "emphasis" },
+    { "id": "verdicts", "from": "judge", "to": "ragas", "label": "verdicts" },
+    { "id": "vectors", "from": "embeddings", "to": "ragas", "label": "embeddings" },
+    { "id": "scores", "from": "ragas", "to": "report", "label": "scores", "variant": "emphasis" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Results (Graph RAG vs vector-only)", "items": ["Context recall 0.81 vs 0.06", "Context precision 0.59 vs 0.15", "Answer relevancy 0.71 vs 0.53", "Faithfulness 0.89 vs 0.88"] },
+    { "dot": "amber", "title": "Why a sample of 10", "items": ["RAGAS needs ~16,000 judge tokens per answer", "Free API tiers limit calls per day"] }
+  ]
+}

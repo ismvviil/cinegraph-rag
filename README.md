@@ -18,7 +18,12 @@ Planned extras: movie cards, example questions, conversation memory, movie detai
 
 ## Architecture
 
-![CineGraph architecture](docs/architecture.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/architecture-dark.svg">
+  <img alt="Animated CineGraph architecture: mobile app, FastAPI, Graph RAG pipeline, NetworkX graph, ChromaDB, Groq LLM" src="docs/diagrams/architecture-light.svg" width="100%">
+</picture>
+
+This animated diagram walks through the offline data preparation, then one question end to end. It was made with Archify from the real code; its sources are in [docs/diagrams/source](docs/diagrams/source). Static version: [docs/architecture.png](docs/architecture.png).
 
 Same flow as text (GitHub draws this one):
 
@@ -129,6 +134,11 @@ can't answer.
 We also score both systems with [RAGAS](https://docs.ragas.io), the standard RAG evaluation
 framework, on its 4 core metrics (0 to 1, higher is better). Full tables:
 [docs/ragas_evaluation.md](docs/ragas_evaluation.md), per question: [docs/ragas_scores.csv](docs/ragas_scores.csv).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/ragas-evaluation-dark.svg">
+  <img alt="Animated RAGAS evaluation pipeline: test questions, vector-only RAG and Graph RAG, RAGAS samples, Gemini judge, report" src="docs/diagrams/ragas-evaluation-light.svg" width="100%">
+</picture>
 
 | Metric | What it checks | Vector-only | Graph RAG |
 |---|---|---|---|

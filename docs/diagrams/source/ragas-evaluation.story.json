@@ -1,0 +1,32 @@
+{
+  "version": 2,
+  "title": "How we evaluate CineGraph with RAGAS",
+  "intro": "The same questions go to two systems, and RAGAS scores both against hand-written reference answers.",
+  "outro": "Graph RAG retrieves the facts the answer needs: context recall 0.81 against 0.06 without the graph.",
+  "scenes": [
+    {
+      "title": "Answer the test questions with two systems",
+      "action": "parallel",
+      "points": [
+        { "anchor": "vector-rag", "via": "ask-vector", "title": "Baseline: vector-only RAG", "text": "The same chatbot without the graph: only the 10 most similar movies from ChromaDB.", "caption": "Each question goes to the baseline..." },
+        { "anchor": "graph-rag", "via": "ask-graph", "title": "Our app: Graph RAG", "text": "Graph facts plus the 5 most similar movies.", "caption": "...and to our Graph RAG app." }
+      ]
+    },
+    {
+      "title": "Build one RAGAS sample per answer",
+      "points": [
+        { "anchor": "samples", "via": ["vector-out", "graph-out"], "title": "Answer and contexts", "text": "Each sample keeps the answer and the exact contexts the LLM saw.", "caption": "Both systems' answers and contexts are saved." },
+        { "anchor": "samples", "via": "reference", "title": "Reference answer", "text": "A hand-written correct answer, checked against the TMDB data.", "caption": "The reference answer completes each sample." }
+      ]
+    },
+    {
+      "title": "Score with RAGAS",
+      "points": [
+        { "anchor": "ragas", "via": "to-ragas", "title": "4 metrics", "text": "Faithfulness, answer relevancy, context precision, context recall, from 0 to 1.", "caption": "20 samples go to RAGAS." },
+        { "anchor": "judge", "via": "verdicts", "title": "Independent judge", "text": "Gemini, a different model from the chatbot's, so the bot does not grade itself.", "caption": "Gemini judges each claim and context." },
+        { "anchor": "embeddings", "via": "vectors", "title": "Embeddings", "text": "Answer relevancy compares questions by meaning with the same local MiniLM model as ChromaDB.", "caption": "Local embeddings support answer relevancy." },
+        { "anchor": "report", "via": "scores", "title": "The report", "text": "Scores by category and per question, vector-only versus Graph RAG.", "caption": "Scores are written to the RAGAS report." }
+      ]
+    }
+  ]
+}
