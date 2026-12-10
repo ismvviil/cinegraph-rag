@@ -28,3 +28,6 @@ Thumbs.db
 
 # Teacher's project brief (local only)
 CineGraph_Project_Plan.pdf
+
+# Archify working folders (diagram sources are kept in docs/diagrams/source)
+.archify/
