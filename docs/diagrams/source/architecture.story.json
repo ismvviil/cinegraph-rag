@@ -1,0 +1,28 @@
+{
+  "version": 2,
+  "title": "How CineGraph answers a movie question",
+  "intro": "The data is prepared once offline; then every question goes through the Graph RAG pipeline.",
+  "outro": "The graph gives exact facts, ChromaDB gives similar movies, and the LLM answers only from them.",
+  "scenes": [
+    {
+      "title": "Offline: build the knowledge base once",
+      "points": [
+        { "anchor": "ingest", "via": "read-csv", "title": "Read the TMDB data", "text": "The ingestion scripts read about 4,800 movies with their cast, crew and genres.", "caption": "The TMDB CSVs feed the ingestion scripts." },
+        { "anchor": "graph", "via": "save-graph", "title": "Knowledge graph", "text": "Movies, people and genres become nodes linked by DIRECTED, ACTED_IN and HAS_GENRE.", "caption": "The graph is saved as a pickle file." },
+        { "anchor": "chroma", "via": "add-docs", "title": "Vector database", "text": "Each movie becomes one document (title, genres, director, cast, plot) stored with its embedding.", "caption": "ChromaDB stores one document per movie." }
+      ]
+    },
+    {
+      "title": "Online: one question, end to end",
+      "points": [
+        { "anchor": "app", "via": "ask", "title": "The user asks", "text": "The question is typed in the mobile chat screen.", "caption": "A question starts in the mobile app." },
+        { "anchor": "api", "via": "post-chat", "title": "FastAPI receives it", "text": "POST /chat validates the question. If the LLM fails, it answers with an error 502.", "caption": "The app sends POST /chat to the backend." },
+        { "anchor": "rag", "via": "run-pipeline", "title": "Graph RAG pipeline", "text": "It detects the movies, people and genres named in the question.", "caption": "FastAPI hands the question to the pipeline." },
+        { "anchor": "graph", "via": "graph-facts", "title": "Exact facts from the graph", "text": "Who directed or played in what, shared movies, and people linked to two directors (multi-hop).", "caption": "The graph returns exact facts." },
+        { "anchor": "chroma", "via": "similar-plots", "title": "Similar movies from ChromaDB", "text": "The movies whose plot is closest in meaning to the question.", "caption": "ChromaDB returns similar plots." },
+        { "anchor": "llm", "via": "prompt", "title": "The LLM writes the answer", "text": "It must use only this context, or say it has no data. No outside knowledge.", "caption": "Groq turns the context into an answer." },
+        { "anchor": "app", "via": "reply", "title": "Answer with sources", "text": "The app shows the answer and a card for each movie it used.", "caption": "The answer and its sources reach the app." }
+      ]
+    }
+  ]
+}

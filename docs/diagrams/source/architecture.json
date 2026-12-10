@@ -1,0 +1,333 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "CineGraph architecture",
+    "locale": "en",
+    "output": ".archify/architecture-cinegraph-20261210-180705/cinegraph-architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/ismvviil/cinegraph-rag.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "608651674a0a943f42b224f4a82cb799569591c5"
+    }
+  },
+  "components": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "User",
+      "sublabel": "asks a movie question",
+      "icon": "person",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "app",
+      "type": "frontend",
+      "label": "Mobile app",
+      "sublabel": "React Native + Expo",
+      "explanation": "Chat screen. Sends the question to the backend, then shows the answer with movie cards for its sources.",
+      "sources": [
+        {
+          "path": "mobile/App.js",
+          "line": 28,
+          "end_line": 40,
+          "label": "send question"
+        },
+        {
+          "path": "mobile/src/api.js",
+          "line": 6,
+          "end_line": 12,
+          "label": "POST /chat"
+        }
+      ],
+      "pos": [
+        40,
+        200
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "FastAPI",
+      "sublabel": "POST /chat",
+      "tag": "502 if LLM fails",
+      "explanation": "Validates the question and calls the Graph RAG pipeline. Returns only answer + sources to the app.",
+      "sources": [
+        {
+          "path": "backend/app/main.py",
+          "line": 56,
+          "end_line": 66,
+          "label": "/chat route"
+        }
+      ],
+      "pos": [
+        325,
+        200
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "rag",
+      "type": "backend",
+      "label": "Graph RAG pipeline",
+      "sublabel": "rag.answer_question",
+      "explanation": "Detects movies, people and genres in the question, collects graph facts and similar plots, and asks the LLM to answer only from that context.",
+      "sources": [
+        {
+          "path": "backend/app/rag.py",
+          "line": 106,
+          "end_line": 132,
+          "label": "answer_question"
+        }
+      ],
+      "pos": [
+        600,
+        200
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "graph",
+      "type": "database",
+      "label": "Knowledge graph",
+      "sublabel": "NetworkX movie_graph.pkl",
+      "explanation": "Movies, people and genres linked by DIRECTED, ACTED_IN and HAS_GENRE. Loaded once into memory.",
+      "sources": [
+        {
+          "path": "backend/app/graph_store.py",
+          "line": 154,
+          "end_line": 160,
+          "label": "load pickle"
+        },
+        {
+          "path": "backend/app/graph_store.py",
+          "line": 62,
+          "end_line": 70,
+          "label": "detect_entities"
+        }
+      ],
+      "pos": [
+        510,
+        360
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "chroma",
+      "type": "database",
+      "label": "ChromaDB",
+      "sublabel": "movie plot embeddings",
+      "explanation": "One document per movie (title, genres, director, cast, plot), searched by meaning.",
+      "sources": [
+        {
+          "path": "backend/app/vector_store.py",
+          "line": 9,
+          "end_line": 24,
+          "label": "search_movies"
+        }
+      ],
+      "pos": [
+        760,
+        360
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "llm",
+      "type": "cloud",
+      "label": "Groq LLM",
+      "sublabel": "gpt-oss-120b",
+      "sources": [
+        {
+          "path": "backend/app/llm.py",
+          "line": 11,
+          "end_line": 24,
+          "label": "ask_llm"
+        }
+      ],
+      "pos": [
+        895,
+        200
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "csv",
+      "type": "database",
+      "label": "TMDB 5000 CSVs",
+      "sublabel": "movies + credits",
+      "sources": [
+        {
+          "path": "backend/ingestion/data_loader.py",
+          "line": 30,
+          "end_line": 34,
+          "label": "read_csv"
+        }
+      ],
+      "pos": [
+        635,
+        680
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "ingest",
+      "type": "backend",
+      "label": "Ingestion scripts",
+      "sublabel": "run once, offline",
+      "explanation": "build_graph saves the NetworkX graph to a pickle file; build_vectors adds one document per movie to ChromaDB.",
+      "sources": [
+        {
+          "path": "backend/ingestion/build_graph.py",
+          "line": 47,
+          "end_line": 54,
+          "label": "build_graph"
+        },
+        {
+          "path": "backend/ingestion/build_vectors.py",
+          "line": 41,
+          "end_line": 55,
+          "label": "build_vectors"
+        }
+      ],
+      "pos": [
+        635,
+        520
+      ],
+      "size": [
+        150,
+        64
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Backend on the PC (Python)",
+      "wraps": [
+        "api",
+        "rag",
+        "graph",
+        "chroma",
+        "ingest"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "ask",
+      "from": "user",
+      "to": "app",
+      "label": "types question"
+    },
+    {
+      "id": "post-chat",
+      "from": "app",
+      "to": "api",
+      "label": "POST /chat",
+      "variant": "emphasis"
+    },
+    {
+      "id": "reply",
+      "from": "api",
+      "to": "app",
+      "label": "answer + sources"
+    },
+    {
+      "id": "run-pipeline",
+      "from": "api",
+      "to": "rag",
+      "label": "answer_question",
+      "variant": "emphasis"
+    },
+    {
+      "id": "graph-facts",
+      "from": "rag",
+      "to": "graph",
+      "label": "entities → facts"
+    },
+    {
+      "id": "similar-plots",
+      "from": "rag",
+      "to": "chroma",
+      "label": "top-k plots"
+    },
+    {
+      "id": "prompt",
+      "from": "rag",
+      "to": "llm",
+      "label": "context + question"
+    },
+    {
+      "id": "read-csv",
+      "from": "csv",
+      "to": "ingest",
+      "label": "read_csv",
+      "variant": "dashed"
+    },
+    {
+      "id": "save-graph",
+      "from": "ingest",
+      "to": "graph",
+      "label": "pickle.dump",
+      "variant": "dashed"
+    },
+    {
+      "id": "add-docs",
+      "from": "ingest",
+      "to": "chroma",
+      "label": "add documents",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Online (each question)",
+      "items": [
+        "Graph gives exact facts: who directed or acted in what",
+        "ChromaDB gives movies with a similar plot",
+        "The LLM answers only from that context, or says it has no data"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Offline (run once)",
+      "items": [
+        "Ingestion reads the TMDB CSVs",
+        "Builds the graph pickle and the ChromaDB collection"
+      ]
+    }
+  ]
+}
