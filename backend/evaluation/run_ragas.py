@@ -44,6 +44,8 @@ METRICS = ["faithfulness", "answer_relevancy", "context_precision", "context_rec
 # A refusal question has nothing to retrieve, so the context metrics make no sense for it.
 CONTEXT_METRICS = {"context_precision", "context_recall"}
 SYSTEMS = {"vector": "Vector-only RAG", "graph": "Graph RAG"}
+RETRIES = 3       # attempts per metric when the judge call fails
+RETRY_WAIT = 60   # seconds; Groq's free tier limits tokens per minute
 
 
 # ---------- Step 1: get the chatbot's answers and the contexts it used ----------
@@ -138,12 +140,16 @@ async def score_sample(metrics: dict, sample: dict) -> dict:
     }
     scores = {}
     for name in metrics_for(sample):
-        try:
-            result = await metrics[name].ascore(**inputs[name])
-            scores[name] = float(result.value)
-        except Exception as exc:  # keep going: one failed judge call should not stop 40 others
-            print(f"   {name} failed: {type(exc).__name__}: {str(exc)[:150]}")
-            scores[name] = None
+        scores[name] = None  # stays None if every attempt fails (shown as n/a in the report)
+        for attempt in range(1, RETRIES + 1):
+            try:
+                result = await metrics[name].ascore(**inputs[name])
+                scores[name] = float(result.value)
+                break
+            except Exception as exc:  # usually Groq's per-minute token limit: wait, then try again
+                print(f"   {name} failed (attempt {attempt}/{RETRIES}): {type(exc).__name__}: {str(exc)[:120]}")
+                if attempt < RETRIES:
+                    await asyncio.sleep(RETRY_WAIT)
     return scores
 
 
