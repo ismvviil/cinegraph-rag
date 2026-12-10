@@ -14,60 +14,36 @@
   "steps": [
     {
       "view": "main",
-      "duration": 3,
-      "title": "Baseline: vector-only RAG",
-      "body": "Each question goes to the baseline...",
+      "title": "Ask both systems",
+      "body": "Each question goes to vector-only RAG and to Graph RAG.",
       "trace": {
         "edges": [
-          "ask-vector"
-        ],
-        "action": "trace",
-        "travel": 0.8
-      }
-    },
-    {
-      "view": "main",
-      "duration": 3,
-      "title": "Our app: Graph RAG",
-      "body": "...and to our Graph RAG app.",
-      "trace": {
-        "edges": [
+          "ask-vector",
           "ask-graph"
         ],
-        "action": "trace",
-        "travel": 0.8
-      }
+        "action": "parallel",
+        "travel": 0.5
+      },
+      "duration": 2.5
     },
     {
       "view": "main",
-      "duration": 3,
-      "title": "Answer and contexts",
-      "body": "Both systems' answers and contexts are saved.",
+      "title": "One RAGAS sample per answer",
+      "body": "Answer, contexts and reference answer are saved.",
       "trace": {
         "edges": [
           "vector-out",
-          "graph-out"
-        ],
-        "action": "parallel",
-        "travel": 0.8
-      }
-    },
-    {
-      "view": "main",
-      "duration": 3,
-      "title": "Reference answer",
-      "body": "The reference answer completes each sample.",
-      "trace": {
-        "edges": [
+          "graph-out",
           "reference"
         ],
-        "action": "trace",
-        "travel": 0.8
-      }
+        "action": "parallel",
+        "travel": 0.5
+      },
+      "duration": 2.5
     },
     {
       "view": "main",
-      "duration": 3,
+      "duration": 2.5,
       "title": "4 metrics",
       "body": "20 samples go to RAGAS.",
       "trace": {
@@ -75,12 +51,12 @@
           "to-ragas"
         ],
         "action": "trace",
-        "travel": 0.8
+        "travel": 0.5
       }
     },
     {
       "view": "main",
-      "duration": 3,
+      "duration": 2.5,
       "title": "Independent judge",
       "body": "Gemini judges each claim and context.",
       "trace": {
@@ -88,12 +64,12 @@
           "verdicts"
         ],
         "action": "trace",
-        "travel": 0.8
+        "travel": 0.5
       }
     },
     {
       "view": "main",
-      "duration": 3,
+      "duration": 2.5,
       "title": "Embeddings",
       "body": "Local embeddings support answer relevancy.",
       "trace": {
@@ -101,12 +77,12 @@
           "vectors"
         ],
         "action": "trace",
-        "travel": 0.8
+        "travel": 0.5
       }
     },
     {
       "view": "main",
-      "duration": 3,
+      "duration": 2.5,
       "title": "The report",
       "body": "Scores are written to the RAGAS report.",
       "trace": {
@@ -114,7 +90,7 @@
           "scores"
         ],
         "action": "trace",
-        "travel": 0.8
+        "travel": 0.5
       }
     }
   ]
