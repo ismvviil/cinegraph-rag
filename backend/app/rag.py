@@ -104,8 +104,11 @@ def pick_sources(store: GraphStore, answer: str, graph_movies: list[str], hits: 
 
 
 def answer_question(question: str, use_graph: bool = True) -> dict:
-    """Run the full pipeline. Returns {"answer": str, "sources": [{movie_id, title, year, ...}]}.
+    """Run the full pipeline. Returns {"answer": str, "sources": [{movie_id, title, year, ...}],
+    "contexts": [str]}.
 
+    "contexts" is every retrieved piece of text the LLM saw (graph facts first, then
+    ChromaDB documents). The API does not send it to the app; the RAGAS evaluation uses it.
     use_graph=False gives the vector-only baseline used in the evaluation.
     """
     store = get_graph_store()
@@ -117,7 +120,7 @@ def answer_question(question: str, use_graph: bool = True) -> dict:
         context = f"GRAPH FACTS:\n{graph_part}\n\nSIMILAR MOVIES (text search):\n{vector_part}"
         prompt = SYSTEM_PROMPT
     else:
-        graph_movies = []
+        facts, graph_movies = [], []
         hits = search_movies(question, k=10)  # more hits than Graph RAG, to be generous to the baseline
         vector_part = "\n".join(f"- {h['document']}" for h in hits)
         context = f"MOVIES (text search):\n{vector_part}"
@@ -125,7 +128,8 @@ def answer_question(question: str, use_graph: bool = True) -> dict:
     answer = ask_llm(prompt, f"CONTEXT:\n{context}\n\nQUESTION: {question}")
 
     sources = pick_sources(store, answer, graph_movies, hits)
-    return {"answer": answer, "sources": sources}
+    contexts = facts + [h["document"] for h in hits]
+    return {"answer": answer, "sources": sources, "contexts": contexts}
 
 
 if __name__ == "__main__":
